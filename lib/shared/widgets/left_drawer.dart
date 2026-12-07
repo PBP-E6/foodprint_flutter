@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../main.dart';
+import '../../main.dart';
 
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});

@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'screens/food_catalog_page.dart';
-import 'screens/daily_intake_page.dart';
-import 'screens/carbon_goals_page.dart';
-import 'screens/custom_meals_page.dart';
-import 'screens/eco_alternatives_page.dart';
-import 'widgets/left_drawer.dart';
+
+import 'features/food_catalog/screens/food_catalog_page.dart';
+import 'features/daily_intake/screens/daily_intake_page.dart';
+import 'features/carbon_goals/screens/carbon_goals_page.dart';
+import 'features/custom_meals/screens/custom_meals_page.dart';
+import 'features/eco_alternatives/screens/eco_alternatives_page.dart';
+import 'shared/widgets/left_drawer.dart';
 
 void main() {
   runApp(const FoodPrintApp());
