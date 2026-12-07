@@ -11,24 +11,31 @@ class LeftDrawer extends StatelessWidget {
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-          const DrawerHeader(
-            decoration: BoxDecoration(color: Color(0xFF31582B)),
+          DrawerHeader(
+            decoration: BoxDecoration(color: Color(0xFFEAF29D)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Text(
+                Image.asset(
+                  'assets/images/foodprint_logo.png',
+                  width: 35,
+                  height: 35,
+                  fit: BoxFit.contain,
+                ),
+                const SizedBox(height: 4),
+                const Text(
                   'FoodPrint',
                   style: TextStyle(
-                    color: Color(0xFFFAF9F5),
+                    color: Color(0xFF31582B),
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 SizedBox(height: 4),
-                Text(
-                  'Track the carbon footprint of your food.',
-                  style: TextStyle(color: Color(0xFFEAF29D)),
+                const Text(
+                  'Tahu jejak karbon di setiap piringmu.',
+                  style: TextStyle(color: Color(0xFF31582B)),
                 ),
               ],
             ),
