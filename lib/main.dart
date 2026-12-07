@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'screens/food_catalog_page.dart';
 import 'screens/daily_intake_page.dart';
 import 'screens/carbon_goals_page.dart';
