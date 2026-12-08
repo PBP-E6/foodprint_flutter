@@ -101,7 +101,10 @@ class _IntakeViewState extends State<_IntakeView> {
   }
 
   void _reload() {
-    setState(() => _future = _api.fetchLogs(_date));
+    // Pakai kurung kurawal: callback setState tidak boleh mengembalikan Future
+    setState(() {
+      _future = _api.fetchLogs(_date);
+    });
   }
 
   void _changeDate(DateTime date) {
