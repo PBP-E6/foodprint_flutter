@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'features/food_catalog/screens/food_catalog_page.dart';
 import 'features/daily_intake/screens/daily_intake_page.dart';
 import 'features/carbon_goals/screens/carbon_goals_page.dart';
