@@ -8,6 +8,17 @@ import '../../food_catalog/services/food_api.dart' show ApiException, apiBaseUrl
 import '../models/consumption_log.dart';
 import '../utils/intake_dates.dart';
 
+/// Error validasi dari server (HTTP 400), dikelompokkan per field form.
+class IntakeValidationException extends ApiException {
+  IntakeValidationException(this.fieldErrors)
+      : super(
+          fieldErrors.values.expand((e) => e).firstOrNull ?? 'Data tidak valid.',
+          statusCode: 400,
+        );
+
+  final Map<String, List<String>> fieldErrors;
+}
+
 /// Klien untuk endpoint DRF modul Daily Intake. Semua permintaan butuh token login.
 class IntakeApi {
   IntakeApi(this._auth, {http.Client? client}) : _client = client ?? http.Client();
@@ -22,6 +33,7 @@ class IntakeApi {
   Future<List<ConsumptionLog>> fetchLogs(DateTime date) async {
     final response = await _send(
       () => _client.get(_uri('', {'date': formatApiDate(date)}), headers: _auth.authHeaders),
+      action: 'memuat catatan',
     );
     final data = _decode(response) as List<dynamic>;
     return data
@@ -29,9 +41,43 @@ class IntakeApi {
         .toList();
   }
 
+  Future<ConsumptionLog> createLog(LogInput input) async {
+    final response = await _send(
+      () => _client.post(
+        _uri(''),
+        headers: _auth.authHeaders,
+        body: jsonEncode(input.toJson()),
+      ),
+      action: 'menyimpan catatan',
+    );
+    return ConsumptionLog.fromJson(_decode(response) as Map<String, dynamic>);
+  }
+
+  Future<ConsumptionLog> updateLog(int id, LogInput input) async {
+    final response = await _send(
+      () => _client.put(
+        _uri('$id/'),
+        headers: _auth.authHeaders,
+        body: jsonEncode(input.toJson()),
+      ),
+      action: 'menyimpan catatan',
+    );
+    return ConsumptionLog.fromJson(_decode(response) as Map<String, dynamic>);
+  }
+
+  Future<void> deleteLog(int id) async {
+    await _send(
+      () => _client.delete(_uri('$id/'), headers: _auth.authHeaders),
+      action: 'menghapus catatan',
+    );
+  }
+
   void close() => _client.close();
 
-  Future<http.Response> _send(Future<http.Response> Function() request) async {
+  Future<http.Response> _send(
+    Future<http.Response> Function() request, {
+    required String action,
+  }) async {
     final http.Response response;
     try {
       response = await request().timeout(const Duration(seconds: 15));
@@ -41,12 +87,26 @@ class IntakeApi {
       throw ApiException('Tidak dapat terhubung ke server. Periksa koneksi internet.');
     }
 
+    if (response.statusCode == 400) {
+      final body = _decode(response);
+      if (body is Map<String, dynamic>) {
+        throw IntakeValidationException({
+          for (final entry in body.entries)
+            entry.key: entry.value is List
+                ? (entry.value as List).map((e) => '$e').toList()
+                : ['${entry.value}'],
+        });
+      }
+    }
     if (response.statusCode == 401) {
       throw ApiException('Sesi login berakhir. Silakan login lagi.', statusCode: 401);
     }
+    if (response.statusCode == 404) {
+      throw ApiException('Catatan tidak ditemukan.', statusCode: 404);
+    }
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException(
-        'Gagal memuat catatan (kode ${response.statusCode}).',
+        'Gagal $action (kode ${response.statusCode}).',
         statusCode: response.statusCode,
       );
     }

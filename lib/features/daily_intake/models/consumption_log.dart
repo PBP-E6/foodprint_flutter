@@ -1,3 +1,5 @@
+import '../utils/intake_dates.dart';
+
 /// Pilihan waktu makan, sama dengan MEAL_CHOICES di Django.
 const Map<String, String> mealChoices = {
   'sarapan': 'Sarapan',
@@ -5,6 +7,31 @@ const Map<String, String> mealChoices = {
   'makan_malam': 'Makan malam',
   'camilan': 'Camilan',
 };
+
+/// Data yang dikirim saat menambah atau mengubah catatan.
+class LogInput {
+  const LogInput({
+    required this.foodId,
+    required this.grams,
+    required this.meal,
+    required this.date,
+    this.note = '',
+  });
+
+  final int foodId;
+  final int grams;
+  final String meal;
+  final DateTime date;
+  final String note;
+
+  Map<String, dynamic> toJson() => {
+        'food': foodId,
+        'grams': grams,
+        'meal': meal,
+        'date': formatApiDate(date),
+        'note': note,
+      };
+}
 
 /// Satu catatan makan dari endpoint /api/v1/intake/.
 class ConsumptionLog {
