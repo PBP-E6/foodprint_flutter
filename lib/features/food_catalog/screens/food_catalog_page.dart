@@ -1,8 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../food_card.dart';
+import '../../../shared/theme/app_colors.dart';
+import '../../../shared/utils/format.dart';
+import '../models/food_item.dart';
+import '../services/food_api.dart';
+import '../widgets/food_card.dart';
 
 const int _pageSize = 12;
 
@@ -78,14 +82,14 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: foodBg,
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
         title: const Text(
           'Food Catalog',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: foodBox,
-        foregroundColor: foodBg,
+        backgroundColor: AppColors.box,
+        foregroundColor: AppColors.bg,
       ),
       body: Column(
         children: [
@@ -95,12 +99,12 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
               controller: _search,
               onChanged: _onSearchChanged,
               textInputAction: TextInputAction.search,
-              style: const TextStyle(color: foodBg),
+              style: const TextStyle(color: AppColors.bg),
               decoration: InputDecoration(
                 hintText: 'what kind of food you want to see?',
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
-                fillColor: foodText,
+                fillColor: AppColors.text,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(50),
@@ -148,9 +152,9 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
                 label: Text(category.label),
                 selected: selected,
                 showCheckmark: false,
-                selectedColor: foodBox,
-                backgroundColor: foodSecondary,
-                labelStyle: TextStyle(color: selected ? foodBg : foodInk),
+                selectedColor: AppColors.box,
+                backgroundColor: AppColors.secondary,
+                labelStyle: TextStyle(color: selected ? AppColors.bg : AppColors.ink),
                 onSelected: (_) {
                   _category = category.value;
                   _reload();
@@ -165,7 +169,7 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
 
   Widget _buildBody(BuildContext context, AsyncSnapshot<FoodPage> snapshot) {
     if (snapshot.connectionState != ConnectionState.done) {
-      return _scrollable(const CircularProgressIndicator(color: foodBox));
+      return _scrollable(const CircularProgressIndicator(color: AppColors.box));
     }
 
     if (snapshot.hasError) {
@@ -180,13 +184,13 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: foodText),
+              style: const TextStyle(color: AppColors.text),
             ),
             const SizedBox(height: 12),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: foodBox,
-                foregroundColor: foodBg,
+                backgroundColor: AppColors.box,
+                foregroundColor: AppColors.bg,
               ),
               onPressed: () => _reload(resetPage: false),
               child: const Text('Coba lagi'),
@@ -205,7 +209,7 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
             'Tidak ada makanan yang cocok. '
             'Coba kata kunci lain atau pilih kategori Semua.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: foodText),
+            style: TextStyle(color: AppColors.text),
           ),
         ),
       );
@@ -213,8 +217,8 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
 
     final totalPages = (page.count / _pageSize).ceil();
     final pillStyle = FilledButton.styleFrom(
-      backgroundColor: foodBox,
-      foregroundColor: foodBg,
+      backgroundColor: AppColors.box,
+      foregroundColor: AppColors.bg,
     );
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -222,7 +226,7 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
       children: [
         Text(
           '${page.count} makanan ditemukan',
-          style: const TextStyle(color: foodText),
+          style: const TextStyle(color: AppColors.text),
         ),
         const SizedBox(height: 12),
         for (final item in page.items)
@@ -241,7 +245,7 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
               child: Text(
                 '$_page / $totalPages',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: foodText),
+                style: const TextStyle(color: AppColors.text),
               ),
             ),
             FilledButton(
