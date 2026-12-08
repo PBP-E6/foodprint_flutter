@@ -7,6 +7,8 @@ class Endpoints {
 
   static const String baseUrl = 'https://ilham-naufal-foodprint.pws.cs.ui.ac.id';
   static const String api = '$baseUrl/api/v1';
+  static const String login = '$api/auth/login/';
+  static const String logout = '$api/auth/logout/';
 
   // Food Catalog: bisa dibuka tanpa login. Filter: ?category= dan ?search=
   static const String foods = '$api/foods/';

@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import '../../api/auth_service.dart';
+import '../../features/auth/login_page.dart';
 import '../../main.dart';
 
 class LeftDrawer extends StatelessWidget {
@@ -7,12 +10,14 @@ class LeftDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthService>();
+
     return Drawer(
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
           DrawerHeader(
-            decoration: BoxDecoration(color: Color(0xFFEAF29D)),
+            decoration: const BoxDecoration(color: Color(0xFFEAF29D)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.end,
@@ -32,7 +37,7 @@ class LeftDrawer extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 const Text(
                   'Tahu jejak karbon di setiap piringmu.',
                   style: TextStyle(color: Color(0xFF31582B)),
@@ -60,6 +65,28 @@ class LeftDrawer extends StatelessWidget {
                 );
               },
             ),
+          const Divider(),
+          if (auth.isLoggedIn)
+            ListTile(
+              leading: const Icon(Icons.person_outline),
+              title: Text('Halo, ${auth.username}'),
+              subtitle: auth.isStaff ? const Text('Admin') : null,
+            ),
+          ListTile(
+            leading: Icon(auth.isLoggedIn ? Icons.logout : Icons.login),
+            title: Text(auth.isLoggedIn ? 'Logout' : 'Login'),
+            onTap: () async {
+              final navigator = Navigator.of(context);
+              navigator.pop(); // tutup drawer
+              if (auth.isLoggedIn) {
+                await auth.logout();
+              } else {
+                navigator.push(
+                  MaterialPageRoute<void>(builder: (_) => const LoginPage()),
+                );
+              }
+            },
+          ),
         ],
       ),
     );
