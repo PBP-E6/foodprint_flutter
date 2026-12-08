@@ -17,9 +17,11 @@ Color levelColor(String level) {
 
 /// Kartu satu catatan makan.
 class LogTile extends StatelessWidget {
-  const LogTile({super.key, required this.log});
+  const LogTile({super.key, required this.log, this.onEdit, this.onDelete});
 
   final ConsumptionLog log;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +87,17 @@ class LogTile extends StatelessWidget {
                 ),
               ],
             ),
+            if (onEdit != null || onDelete != null)
+              PopupMenuButton<String>(
+                tooltip: 'Pilihan',
+                iconColor: AppColors.bg,
+                onSelected: (value) =>
+                    value == 'edit' ? onEdit?.call() : onDelete?.call(),
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'edit', child: Text('Edit')),
+                  PopupMenuItem(value: 'delete', child: Text('Hapus')),
+                ],
+              ),
           ],
         ),
       ),

@@ -5,11 +5,12 @@ import 'package:provider/provider.dart';
 import '../../../api/auth_service.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../auth/login_page.dart';
-import '../../food_catalog/services/food_api.dart' show ApiException;
+import '../../food_catalog/services/food_api.dart' show ApiException, FoodApi;
 import '../models/consumption_log.dart';
 import '../services/intake_api.dart';
 import '../utils/intake_dates.dart';
 import '../widgets/log_tile.dart';
+import 'intake_form_page.dart';
 
 /// Halaman Daily Intake Tracker: catatan makan milik user per tanggal.
 class DailyIntakePage extends StatelessWidget {
@@ -131,21 +132,84 @@ class _IntakeViewState extends State<_IntakeView> {
     }
   }
 
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// Buka form tambah (log kosong) atau edit, lalu muat ulang daftar.
+  Future<void> _openForm([ConsumptionLog? log]) async {
+    final saved = await Navigator.push<ConsumptionLog>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => IntakeFormPage(
+          api: _api,
+          foodApi: FoodApi(client: widget.client),
+          date: _date,
+          log: log,
+        ),
+      ),
+    );
+    if (saved == null || !mounted) return;
+    _showMessage(log == null ? 'Catatan berhasil ditambahkan' : 'Catatan berhasil diperbarui');
+    // Pindah ke tanggal catatan yang disimpan supaya langsung terlihat
+    _changeDate(saved.date);
+  }
+
+  Future<void> _confirmDelete(ConsumptionLog log) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Hapus ${log.foodName}?'),
+        content: const Text('Catatan yang sudah dihapus tidak bisa dikembalikan.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFB9472A)),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await _api.deleteLog(log.id);
+      if (!mounted) return;
+      _showMessage('Catatan berhasil dihapus');
+      _reload();
+    } on ApiException catch (e) {
+      if (mounted) _showMessage(e.message);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _buildDateBar(),
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: _onRefresh,
-            child: FutureBuilder<List<ConsumptionLog>>(
-              future: _future,
-              builder: _buildBody,
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openForm,
+        backgroundColor: AppColors.box,
+        foregroundColor: AppColors.bg,
+        icon: const Icon(Icons.add),
+        label: const Text('Tambah catatan'),
+      ),
+      body: Column(
+        children: [
+          _buildDateBar(),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _onRefresh,
+              child: FutureBuilder<List<ConsumptionLog>>(
+                future: _future,
+                builder: _buildBody,
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -214,7 +278,8 @@ class _IntakeViewState extends State<_IntakeView> {
     final total = logs.fold<double>(0, (sum, log) => sum + log.emission);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(16),
+      // Ruang bawah supaya kartu terakhir tidak tertutup tombol Tambah
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       children: [
         _SummaryCard(total: total, count: logs.length),
         const SizedBox(height: 16),
@@ -230,7 +295,11 @@ class _IntakeViewState extends State<_IntakeView> {
         for (final log in logs)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: LogTile(log: log),
+            child: LogTile(
+              log: log,
+              onEdit: () => _openForm(log),
+              onDelete: () => _confirmDelete(log),
+            ),
           ),
       ],
     );
