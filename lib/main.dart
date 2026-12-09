@@ -6,6 +6,7 @@ import 'features/carbon_goals/screens/carbon_goals_page.dart';
 import 'features/custom_meals/screens/custom_meals_page.dart';
 import 'features/eco_alternatives/screens/eco_alternatives_page.dart';
 import 'shared/widgets/left_drawer.dart';
+import 'shared/widgets/app_bar.dart';
 
 import 'package:provider/provider.dart';
 
@@ -87,7 +88,7 @@ class ModuleHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('FoodPrint')),
+      appBar: const HomeAppBar(),
       drawer: const LeftDrawer(),
       body: GridView.builder(
         padding: const EdgeInsets.all(16),

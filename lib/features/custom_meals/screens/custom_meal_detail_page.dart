@@ -4,12 +4,12 @@ import 'package:provider/provider.dart';
 import '../../../api/auth_service.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_text.dart';
+import '../../../shared/widgets/app_bar.dart';
 import '../data/custom_meal_repository.dart';
 import '../data/meal_repo.dart';
 import '../models/custom_meal.dart';
 import '../widgets/custom_meal_card.dart' show LevelTag;
 import '../widgets/delete_meal_dialog.dart';
-import '../../../shared/widgets/app_bar.dart';
 import '../widgets/fp_button.dart';
 import '../widgets/fp_toast.dart';
 import 'custom_meal_form_page.dart';
@@ -94,7 +94,7 @@ class _CustomMealDetailPageState extends State<CustomMealDetailPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bg,
-      appBar: const FpAppBar(showMenu: false),
+      appBar: const FpAppBar(title: 'Detail Paket'),
       body: FutureBuilder<CustomMeal>(
         future: _future,
         builder: (context, snap) {
@@ -138,23 +138,6 @@ class _CustomMealDetailPageState extends State<CustomMealDetailPage> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        InkWell(
-          onTap: () => Navigator.pop(context),
-          child: Row(
-            children: [
-              const Icon(Icons.chevron_left, size: 18, color: Colors.white),
-              Text(
-                'Kembali ke Custom Meals',
-                style: FpText.body(
-                  13,
-                  color: Colors.white,
-                  weight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
         Text(m.name, style: FpText.title(36, color: Colors.white)),
         const SizedBox(height: 8),
         Wrap(
@@ -241,7 +224,6 @@ class _CustomMealDetailPageState extends State<CustomMealDetailPage> {
 
   Widget _itemsPanel(CustomMeal m) {
     final isLoggedIn = context.watch<AuthService>().isLoggedIn;
-
     final locked = m.items.isEmpty && !isLoggedIn;
 
     return Container(
