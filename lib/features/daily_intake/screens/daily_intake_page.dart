@@ -9,6 +9,7 @@ import '../../food_catalog/services/food_api.dart' show ApiException, FoodApi;
 import '../models/consumption_log.dart';
 import '../services/intake_api.dart';
 import '../utils/intake_dates.dart';
+import '../widgets/intake_summary_card.dart';
 import '../widgets/log_tile.dart';
 import 'intake_form_page.dart';
 
@@ -167,7 +168,7 @@ class _IntakeViewState extends State<_IntakeView> {
             child: const Text('Batal'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFB9472A)),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.tinggi),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Hapus'),
           ),
@@ -275,14 +276,13 @@ class _IntakeViewState extends State<_IntakeView> {
     }
 
     final logs = snapshot.requireData;
-    final total = logs.fold<double>(0, (sum, log) => sum + log.emission);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       // Ruang bawah supaya kartu terakhir tidak tertutup tombol Tambah
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       children: [
-        _SummaryCard(total: total, count: logs.length),
-        const SizedBox(height: 16),
+        IntakeSummaryCard(logs: logs),
+        const SizedBox(height: 8),
         if (logs.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 32, horizontal: 24),
@@ -292,17 +292,52 @@ class _IntakeViewState extends State<_IntakeView> {
               style: TextStyle(color: AppColors.text),
             ),
           ),
-        for (final log in logs)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: LogTile(
-              log: log,
-              onEdit: () => _openForm(log),
-              onDelete: () => _confirmDelete(log),
-            ),
-          ),
+        // Kelompokkan per waktu makan dengan urutan yang sama seperti di web
+        for (final meal in mealChoices.keys)
+          ..._buildMealGroup(logs.where((log) => log.meal == meal).toList()),
       ],
     );
+  }
+
+  List<Widget> _buildMealGroup(List<ConsumptionLog> mealLogs) {
+    if (mealLogs.isEmpty) return const [];
+    final subtotal = mealLogs.fold<double>(0, (sum, log) => sum + log.emission);
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
+        child: Row(
+          children: [
+            Text(
+              mealLogs.first.mealLabel,
+              style: const TextStyle(
+                color: AppColors.text,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              '${mealLogs.length} item',
+              style: const TextStyle(color: AppColors.box),
+            ),
+            const Spacer(),
+            Text(
+              '${subtotal.toStringAsFixed(2)} kg CO₂e',
+              style: const TextStyle(color: AppColors.text, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+      ),
+      for (final log in mealLogs)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: LogTile(
+            log: log,
+            onEdit: () => _openForm(log),
+            onDelete: () => _confirmDelete(log),
+          ),
+        ),
+    ];
   }
 
   /// Membungkus pesan agar RefreshIndicator tetap bisa ditarik.
@@ -310,54 +345,6 @@ class _IntakeViewState extends State<_IntakeView> {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [SizedBox(height: 320, child: Center(child: child))],
-    );
-  }
-}
-
-class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.total, required this.count});
-
-  final double total;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: AppColors.box,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Total emisi',
-              style: TextStyle(color: AppColors.secondary, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 4),
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: total.toStringAsFixed(2),
-                    style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900),
-                  ),
-                  const TextSpan(
-                    text: ' kg CO₂e',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
-              style: const TextStyle(color: AppColors.bg),
-            ),
-            Text(
-              '$count makanan tercatat',
-              style: const TextStyle(color: AppColors.bg),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
