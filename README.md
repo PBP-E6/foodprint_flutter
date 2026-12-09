@@ -52,7 +52,7 @@ Otorisasi dicek di server (Django REST Framework), tidak hanya disembunyikan di 
 | COMPLETED | Daily Intake Tracker | Endpoint DRF `ConsumptionLog` (list per tanggal, tambah, ubah, hapus); halaman catatan makan harian per user dikelompokkan per waktu makan; form tambah/edit dan hapus dengan konfirmasi; kalkulasi emisi dan penyumbang terbesar | William Orlando (2506657390) |
 | TODO | Carbon Goals & Targets | Endpoint DRF `CarbonGoal`; halaman target batas emisi per user dengan progress bar tracker | Ilham Naufal Firmansyah (2506532643) |
 | COMPLETED | Custom Meals / Recipes | Endpoint DRF `CustomMeal`; halaman paket makanan gabungan beberapa food item dengan kalkulasi total emisi | Arsya Khairunissa Budiman (2506544076) |
-| TODO | Eco-Alternatives Forum / Tips | Endpoint DRF `FoodAlternative`; halaman forum saran makanan alternatif rendah karbon (public access) | Muhammad Rafif Ananta Marpaung (2506585151) |
+| IN PROGRESS | Eco-Alternatives Forum / Tips | Endpoint DRF `FoodAlternative` (list, detail, tambah, ubah, hapus, upvote, balasan); halaman forum publik dengan pencarian dan urutan Terbaru/Upvote/Balasan; detail topik dengan perbandingan emisi makanan asal vs pengganti; form buat/ubah topik dengan pilihan makanan dari katalog; ubah/hapus hanya pemilik atau admin. Sisi Flutter selesai, menunggu endpoint DRF dipasang di server | Muhammad Rafif Ananta Marpaung (2506585151) |
 
 ## Penjelasan Alur Pengintegrasian Data
 
@@ -91,7 +91,11 @@ Base URL: `https://ilham-naufal-foodprint.pws.cs.ui.ac.id/api/v1/`. Di aplikasi,
 | Carbon Goals | GET, POST, PUT, DELETE | `/api/v1/goals/` (satu target per user, termasuk emisi hari ini) | Login, hanya target sendiri |
 | Custom Meals | GET, POST | `/api/v1/custom-meals/` | Baca paket publik + paket sendiri, tambah harus login |
 | | GET, PUT, PATCH, DELETE | `/api/v1/custom-meals/<id>/` | Ubah/hapus hanya pemilik paket |
-| Eco-Alternatives | | Belum tersedia | |
+| Eco-Alternatives | GET, POST | `/api/v1/eco-alternatives/` (filter `?q=`, `?sort=latest\|upvotes\|replies`) | Baca publik, tambah harus login |
+| | GET, PUT, PATCH, DELETE | `/api/v1/eco-alternatives/<id>/` (detail berisi `replies`) | Baca publik, ubah/hapus hanya pemilik atau admin |
+| | POST | `/api/v1/eco-alternatives/<id>/upvote/` (toggle) | Login |
+| | GET, POST | `/api/v1/eco-alternatives/<id>/replies/` | Baca publik, balas harus login |
+| | DELETE | `/api/v1/eco-alternatives/<id>/replies/<reply_id>/` | Hanya penulis balasan atau admin |
 
 ## Setup
 

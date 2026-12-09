@@ -30,7 +30,12 @@ class Endpoints {
   static const String customMeals = '$api/custom-meals/';
   static String customMeal(int id) => '$customMeals$id/';
 
-  // Eco-Alternatives: belum tersedia di server.
+  // Eco-Alternatives: forum saran makanan pengganti. Daftar dan detail dibaca
+  // publik (?q=, ?sort=latest|upvotes|replies); membuat topik, upvote, dan
+  // membalas harus login; ubah/hapus hanya pemilik atau admin.
   static const String ecoAlternatives = '$api/eco-alternatives/';
   static String ecoAlternative(int id) => '$ecoAlternatives$id/';
+  static String ecoUpvote(int id) => '${ecoAlternative(id)}upvote/';
+  static String ecoReplies(int id) => '${ecoAlternative(id)}replies/';
+  static String ecoReply(int id, int replyId) => '${ecoReplies(id)}$replyId/';
 }
