@@ -78,16 +78,16 @@ class FoodCard extends StatelessWidget {
             style: const TextStyle(color: AppColors.ink, fontSize: 12),
           ),
           if (item.source.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text(
-                  'Sumber: ${item.source}',
-                  style: TextStyle(
-                    color: AppColors.ink.withValues(alpha: 0.7),
-                    fontSize: 12,
-                  ),
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                'Sumber: ${item.source}',
+                style: TextStyle(
+                  color: AppColors.ink.withValues(alpha: 0.7),
+                  fontSize: 12,
                 ),
               ),
+            ),
 
           // === Tombol admin ===
           if (_isAdmin) ...[
