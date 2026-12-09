@@ -11,9 +11,15 @@ void main() {
     await tester.pumpAndSettle();
 
     final drawer = find.byType(Drawer);
-    expect(find.descendant(of: drawer, matching: find.text('Home')), findsOneWidget);
+    expect(
+      find.descendant(of: drawer, matching: find.text('Home')),
+      findsOneWidget,
+    );
     for (final module in modules) {
-      expect(find.descendant(of: drawer, matching: find.text(module.name)), findsOneWidget);
+      expect(
+        find.descendant(of: drawer, matching: find.text(module.name)),
+        findsOneWidget,
+      );
     }
   });
 
@@ -22,7 +28,12 @@ void main() {
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(Drawer), matching: find.text('Eco-Alternatives')));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Drawer),
+        matching: find.text('Eco-Alternatives'),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(Drawer), findsNothing);

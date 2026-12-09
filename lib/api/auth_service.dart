@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,10 +14,10 @@ class AuthService extends ChangeNotifier {
   bool get isLoggedIn => _token != null;
 
   Map<String, String> get authHeaders => {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        if (_token != null) 'Authorization': 'Token $_token',
-      };
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    if (_token != null) 'Authorization': 'Token $_token',
+  };
 
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
