@@ -16,7 +16,10 @@ void main() {
     ];
 
     for (final url in endpoints) {
-      expect(url, startsWith('https://ilham-naufal-foodprint.pws.cs.ui.ac.id/api/v1/'));
+      expect(
+        url,
+        startsWith('https://ilham-naufal-foodprint.pws.cs.ui.ac.id/api/v1/'),
+      );
       expect(url, endsWith('/'));
     }
   });

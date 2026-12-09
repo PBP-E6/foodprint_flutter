@@ -64,38 +64,45 @@ class FoodAdminApi {
   }
 
   Future<List<AgribalyseResult>> searchAgribalyse(String q) => _guard(() async {
-        final uri = Uri.parse('${_list}import-search/')
-            .replace(queryParameters: {'q': q});
-        final res = await http.get(uri, headers: _auth.authHeaders);
-        if (res.statusCode != 200) _fail(res);
-        final results =
-            (jsonDecode(utf8.decode(res.bodyBytes))['results'] as List);
-        return results.map((r) {
-          // ASUMSI: kunci emisi di agribalyse.py (lihat catatan di bawah).
-          final raw = r['carbon_per_kg'] ?? r['emission'] ?? r['ef'] ?? 0;
-          return AgribalyseResult(
-            nameFr: r['name_fr'].toString(),
-            carbonPerKg: double.tryParse(raw.toString()) ?? 0,
-            alreadyImported: r['already_imported'] == true,
-          );
-        }).toList();
-      });
+    final uri = Uri.parse('${_list}import-search/')
+        .replace(queryParameters: {'q': q});
+    final res = await http.get(uri, headers: _auth.authHeaders);
+    if (res.statusCode != 200) _fail(res);
+    final results = (jsonDecode(utf8.decode(res.bodyBytes))['results'] as List);
+    return results.map((r) {
+      // ASUMSI: kunci emisi di agribalyse.py (lihat catatan di bawah).
+      final raw = r['carbon_per_kg'] ?? r['emission'] ?? r['ef'] ?? 0;
+      return AgribalyseResult(
+        nameFr: r['name_fr'].toString(),
+        carbonPerKg: double.tryParse(raw.toString()) ?? 0,
+        alreadyImported: r['already_imported'] == true,
+      );
+    }).toList();
+  });
 
   Future<void> create(Map<String, dynamic> payload) => _guard(() async {
-        final res = await http.post(Uri.parse(_list),
-            headers: _auth.authHeaders, body: jsonEncode(payload));
-        if (res.statusCode != 201) _fail(res);
-      });
+    final res = await http.post(
+      Uri.parse(_list),
+      headers: _auth.authHeaders,
+      body: jsonEncode(payload),
+    );
+    if (res.statusCode != 201) _fail(res);
+  });
 
   Future<void> update(int id, Map<String, dynamic> payload) => _guard(() async {
-        final res = await http.patch(Uri.parse('$_list$id/'),
-            headers: _auth.authHeaders, body: jsonEncode(payload));
-        if (res.statusCode != 200) _fail(res);
-      });
+    final res = await http.patch(
+      Uri.parse('$_list$id/'),
+      headers: _auth.authHeaders,
+      body: jsonEncode(payload),
+    );
+    if (res.statusCode != 200) _fail(res);
+  });
 
   Future<void> delete(int id) => _guard(() async {
-        final res = await http.delete(Uri.parse('$_list$id/'),
-            headers: _auth.authHeaders);
-        if (res.statusCode != 204) _fail(res); // 409 = dipakai fitur lain
-      });
+    final res = await http.delete(
+      Uri.parse('$_list$id/'),
+      headers: _auth.authHeaders,
+    );
+    if (res.statusCode != 204) _fail(res); // 409 = dipakai fitur lain
+  });
 }

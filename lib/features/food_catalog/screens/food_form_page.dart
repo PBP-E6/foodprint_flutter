@@ -44,7 +44,8 @@ class _FoodFormPageState extends State<FoodFormPage> {
     _admin = FoodAdminApi(context.read<AuthService>());
     _name = TextEditingController(text: item?.name ?? '');
     _carbon = TextEditingController(
-        text: item == null ? '' : item.carbonPerKg.toString());
+      text: item == null ? '' : item.carbonPerKg.toString(),
+    );
     _imageUrl = TextEditingController(text: item?.imageUrl ?? '');
     _category = item?.category;
     _loadCategories();
@@ -144,83 +145,86 @@ class _FoodFormPageState extends State<FoodFormPage> {
   }
 
   InputDecoration _decoration(String hint) => InputDecoration(
-        hintText: hint,
-        filled: true,
-        fillColor: AppColors.text,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(24),
-          borderSide: BorderSide.none,
-        ),
-      );
+    hintText: hint,
+    filled: true,
+    fillColor: AppColors.text,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(24),
+      borderSide: BorderSide.none,
+    ),
+  );
 
   Widget _label(String text) => Padding(
-        padding: const EdgeInsets.fromLTRB(8, 12, 8, 4),
-        child: Text(text,
-            style: const TextStyle(color: AppColors.text, fontSize: 12)),
-      );
+    padding: const EdgeInsets.fromLTRB(8, 12, 8, 4),
+    child: Text(
+      text,
+      style: const TextStyle(color: AppColors.text, fontSize: 12),
+    ),
+  );
 
   Widget _agribalyseBox() => Container(
-        margin: const EdgeInsets.all(8),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.box,
-          borderRadius: BorderRadius.circular(20),
+    margin: const EdgeInsets.all(8),
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: AppColors.box,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Isi emisi dari Agribalyse (opsional)',
+          style: TextStyle(color: AppColors.ink, fontSize: 12),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        const SizedBox(height: 8),
+        Row(
           children: [
-            const Text('Isi emisi dari Agribalyse (opsional)',
-                style: TextStyle(color: AppColors.ink, fontSize: 12)),
-            const SizedBox(height: 8),
-            Row(
+            Expanded(
+              child: TextField(
+                controller: _search,
+                decoration: _decoration('nama Prancis, mis. epinard'),
+                onSubmitted: (_) => _searchAgribalyse(),
+              ),
+            ),
+            const SizedBox(width: 8),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.secondary,
+                foregroundColor: AppColors.ink,
+              ),
+              onPressed: _searching ? null : _searchAgribalyse,
+              child: Text(_searching ? '...' : 'Cari'),
+            ),
+          ],
+        ),
+        for (final r in _results)
+          Container(
+            margin: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(left: 16, right: 4),
+            decoration: BoxDecoration(
+              color: AppColors.boxDark,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
               children: [
                 Expanded(
-                  child: TextField(
-                    controller: _search,
-                    decoration: _decoration('nama Prancis, mis. epinard'),
-                    onSubmitted: (_) => _searchAgribalyse(),
+                  child: Text(
+                    '${r.nameFr}, ${r.carbonPerKg}'
+                    '${r.alreadyImported ? ' (sudah ada)' : ''}',
+                    style: const TextStyle(color: AppColors.ink),
                   ),
                 ),
-                const SizedBox(width: 8),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.secondary,
-                    foregroundColor: AppColors.ink,
-                  ),
-                  onPressed: _searching ? null : _searchAgribalyse,
-                  child: Text(_searching ? '...' : 'Cari'),
+                TextButton(
+                  onPressed: () => _useResult(r),
+                  child: const Text('Pakai'),
                 ),
               ],
             ),
-            for (final r in _results)
-              Container(
-                margin: const EdgeInsets.only(top: 8),
-                padding: const EdgeInsets.only(left: 16, right: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.boxDark,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${r.nameFr}, ${r.carbonPerKg}'
-                        '${r.alreadyImported ? ' (sudah ada)' : ''}',
-                        style: const TextStyle(color: AppColors.ink),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () => _useResult(r),
-                      child: const Text('Pakai'),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      );
+          ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -229,8 +233,10 @@ class _FoodFormPageState extends State<FoodFormPage> {
       return Scaffold(
         appBar: AppBar(title: const Text('Tambah Makanan')),
         body: const Center(
-          child: Text('Hanya admin yang dapat mengelola makanan.',
-              style: TextStyle(color: AppColors.text)),
+          child: Text(
+            'Hanya admin yang dapat mengelola makanan.',
+            style: TextStyle(color: AppColors.text),
+          ),
         ),
       );
     }
@@ -272,10 +278,12 @@ class _FoodFormPageState extends State<FoodFormPage> {
                         decoration: _decoration('Pilih kategori'),
                         initialValue: _category,
                         items: _categories
-                            .map((c) => DropdownMenuItem(
-                                  value: c.value,
-                                  child: Text(c.label),
-                                ))
+                            .map(
+                              (c) => DropdownMenuItem(
+                                value: c.value,
+                                child: Text(c.label),
+                              ),
+                            )
                             .toList(),
                         onChanged: (String? v) => setState(() => _category = v),
                         validator: (String? v) =>
@@ -289,12 +297,14 @@ class _FoodFormPageState extends State<FoodFormPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: TextFormField(
                   controller: _carbon,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: _decoration('Contoh: 2.37'),
                   validator: (String? value) {
                     final parsed = double.tryParse(
-                        (value ?? '').trim().replaceAll(',', '.'));
+                      (value ?? '').trim().replaceAll(',', '.'),
+                    );
                     if (parsed == null) return 'Isi dengan angka!';
                     if (parsed < 0) return 'Emisi tidak boleh negatif!';
                     return null;

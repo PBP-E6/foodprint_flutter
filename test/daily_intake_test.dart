@@ -81,7 +81,9 @@ void main() {
     expect(find.text('100% dari total'), findsOneWidget);
   });
 
-  testWidgets('Logs are grouped by meal with the biggest contributor', (tester) async {
+  testWidgets('Logs are grouped by meal with the biggest contributor', (
+    tester,
+  ) async {
     final beef = {
       ..._rice,
       'id': 2,
@@ -92,7 +94,9 @@ void main() {
       'emission': 9.95,
       'level': 'Tinggi',
     };
-    final client = MockClient((_) async => http.Response(jsonEncode([_rice, beef]), 200));
+    final client = MockClient(
+      (_) async => http.Response(jsonEncode([_rice, beef]), 200),
+    );
     await tester.pumpWidget(_app(await _auth(), client: client));
     await tester.pumpAndSettle();
 
@@ -107,10 +111,15 @@ void main() {
   });
 
   testWidgets('Expired token shows a message', (tester) async {
-    final client = MockClient((_) async => http.Response('{"detail": "x"}', 401));
+    final client = MockClient(
+      (_) async => http.Response('{"detail": "x"}', 401),
+    );
     await tester.pumpWidget(_app(await _auth(), client: client));
     await tester.pumpAndSettle();
-    expect(find.text('Sesi login berakhir. Silakan login lagi.'), findsOneWidget);
+    expect(
+      find.text('Sesi login berakhir. Silakan login lagi.'),
+      findsOneWidget,
+    );
   });
 
   group('Form and delete', () {
@@ -119,33 +128,52 @@ void main() {
     late http.Response Function(http.Request) onPost;
 
     MockClient server() => MockClient((request) async {
-          requests.add(request);
-          final path = request.url.path;
-          if (path == '/api/v1/foods/') {
-            return http.Response(jsonEncode({'count': 1, 'next': null, 'results': [_food]}), 200);
-          }
-          if (request.method == 'POST') return onPost(request);
-          if (request.method == 'DELETE') {
-            logs.clear();
-            return http.Response('', 204);
-          }
-          return http.Response(jsonEncode(logs), 200);
-        });
+      requests.add(request);
+      final path = request.url.path;
+      if (path == '/api/v1/foods/') {
+        return http.Response(
+          jsonEncode({
+            'count': 1,
+            'next': null,
+            'results': [_food],
+          }),
+          200,
+        );
+      }
+      if (request.method == 'POST') return onPost(request);
+      if (request.method == 'DELETE') {
+        logs.clear();
+        return http.Response('', 204);
+      }
+      return http.Response(jsonEncode(logs), 200);
+    });
 
     setUp(() {
       requests = [];
       logs = [];
       onPost = (request) {
         final body = jsonDecode(request.body) as Map<String, dynamic>;
-        final created = {..._rice, 'id': 7, 'grams': body['grams'], 'date': body['date']};
+        final created = {
+          ..._rice,
+          'id': 7,
+          'grams': body['grams'],
+          'date': body['date'],
+        };
         logs.add(created);
         return http.Response(jsonEncode(created), 201);
       };
     });
 
     Future<void> scrollToSave(WidgetTester tester) async {
-      final formList = find.descendant(of: find.byType(Form), matching: find.byType(Scrollable));
-      await tester.scrollUntilVisible(find.text('Simpan'), 200, scrollable: formList.first);
+      final formList = find.descendant(
+        of: find.byType(Form),
+        matching: find.byType(Scrollable),
+      );
+      await tester.scrollUntilVisible(
+        find.text('Simpan'),
+        200,
+        scrollable: formList.first,
+      );
     }
 
     Future<void> openForm(WidgetTester tester) async {
@@ -155,7 +183,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('Empty form shows the same messages as the website', (tester) async {
+    testWidgets('Empty form shows the same messages as the website', (
+      tester,
+    ) async {
       await openForm(tester);
       await scrollToSave(tester);
       await tester.tap(find.text('Simpan'));
@@ -165,7 +195,9 @@ void main() {
       expect(requests.where((r) => r.method == 'POST'), isEmpty);
     });
 
-    testWidgets('Adding a log sends it and shows it in the list', (tester) async {
+    testWidgets('Adding a log sends it and shows it in the list', (
+      tester,
+    ) async {
       await openForm(tester);
       await tester.tap(find.byKey(const Key('food-field')));
       await tester.pumpAndSettle();
@@ -187,8 +219,15 @@ void main() {
       expect(find.text('150 g · Makan siang'), findsOneWidget);
     });
 
-    testWidgets('Server validation error is shown under the field', (tester) async {
-      onPost = (_) => http.Response(jsonEncode({'grams': ['Porsi terlalu besar.']}), 400);
+    testWidgets('Server validation error is shown under the field', (
+      tester,
+    ) async {
+      onPost = (_) => http.Response(
+        jsonEncode({
+          'grams': ['Porsi terlalu besar.'],
+        }),
+        400,
+      );
       await openForm(tester);
       await tester.tap(find.byKey(const Key('food-field')));
       await tester.pumpAndSettle();
@@ -217,7 +256,10 @@ void main() {
       final delete = requests.firstWhere((r) => r.method == 'DELETE');
       expect(delete.url.path, '/api/v1/intake/1/');
       expect(find.text('Catatan berhasil dihapus'), findsOneWidget);
-      expect(find.text('Belum ada catatan makan di tanggal ini.'), findsOneWidget);
+      expect(
+        find.text('Belum ada catatan makan di tanggal ini.'),
+        findsOneWidget,
+      );
     });
   });
 }

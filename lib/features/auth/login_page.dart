@@ -32,8 +32,10 @@ class _LoginPageState extends State<LoginPage> {
       _loading = true;
       _error = null;
     });
-    final err =
-        await context.read<AuthService>().login(_user.text.trim(), _pass.text);
+    final err = await context.read<AuthService>().login(
+      _user.text.trim(),
+      _pass.text,
+    );
     if (!mounted) return;
     if (err == null) {
       Navigator.pop(context);
@@ -46,28 +48,27 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   InputDecoration _decoration() => InputDecoration(
-        filled: true,
-        fillColor: AppColors.text,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        errorStyle: const TextStyle(color: AppColors.bg),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(24),
-          borderSide: BorderSide.none,
-        ),
-      );
+    filled: true,
+    fillColor: AppColors.text,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+    errorStyle: const TextStyle(color: AppColors.bg),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(24),
+      borderSide: BorderSide.none,
+    ),
+  );
 
   Widget _label(String text) => Padding(
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-        child: Text(
-          text,
-          style: const TextStyle(
-            color: AppColors.bg,
-            fontWeight: FontWeight.bold,
-            fontSize: 13,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+    child: Text(
+      text,
+      style: const TextStyle(
+        color: AppColors.bg,
+        fontWeight: FontWeight.bold,
+        fontSize: 13,
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -166,8 +167,7 @@ class _LoginPageState extends State<LoginPage> {
                             style: FilledButton.styleFrom(
                               backgroundColor: AppColors.bg,
                               foregroundColor: AppColors.text,
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 16),
+                              padding: const EdgeInsets.symmetric(vertical: 16),
                             ),
                             onPressed: _loading ? null : _submit,
                             child: Text(_loading ? 'Memproses...' : 'Masuk'),

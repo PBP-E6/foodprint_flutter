@@ -91,7 +91,11 @@ class _IntakeFormPageState extends State<IntakeFormPage> {
     setState(() => _serverErrors = {});
     final formValid = _formKey.currentState!.validate();
     if (_foodId == null) {
-      setState(() => _serverErrors = {'food': ['Pilih makanan dulu.']});
+      setState(
+        () => _serverErrors = {
+          'food': ['Pilih makanan dulu.'],
+        },
+      );
     }
     if (!formValid || _foodId == null) return;
 
@@ -112,7 +116,8 @@ class _IntakeFormPageState extends State<IntakeFormPage> {
       if (mounted) setState(() => _serverErrors = e.fieldErrors);
     } on ApiException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -135,7 +140,9 @@ class _IntakeFormPageState extends State<IntakeFormPage> {
         future: _foodsFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.box));
+            return const Center(
+              child: CircularProgressIndicator(color: AppColors.box),
+            );
           }
           if (snapshot.hasError) {
             final error = snapshot.error;
@@ -144,7 +151,9 @@ class _IntakeFormPageState extends State<IntakeFormPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    error is ApiException ? error.message : 'Gagal memuat daftar makanan.',
+                    error is ApiException
+                        ? error.message
+                        : 'Gagal memuat daftar makanan.',
                     style: const TextStyle(color: AppColors.text),
                   ),
                   const SizedBox(height: 12),
@@ -244,13 +253,17 @@ class _IntakeFormPageState extends State<IntakeFormPage> {
             maxLength: 200,
             maxLines: 2,
             style: const TextStyle(color: AppColors.bg),
-            decoration: _decoration('Misalnya: beli di kantin kampus', _serverError('note'))
-                .copyWith(counterStyle: const TextStyle(color: AppColors.text)),
+            decoration: _decoration(
+              'Misalnya: beli di kantin kampus',
+              _serverError('note'),
+            ).copyWith(counterStyle: const TextStyle(color: AppColors.text)),
           ),
           const SizedBox(height: 16),
           FilledButton(
             onPressed: _saving ? null : _submit,
-            style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
             child: Text(_saving ? 'Menyimpan...' : 'Simpan'),
           ),
         ],
@@ -292,7 +305,10 @@ class _Label extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         text,
-        style: const TextStyle(color: AppColors.text, fontWeight: FontWeight.bold),
+        style: const TextStyle(
+          color: AppColors.text,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }

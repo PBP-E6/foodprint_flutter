@@ -120,7 +120,7 @@ class _CustomMealFormPageState extends State<CustomMealFormPage> {
     for (var i = 0; i < _rows.length; i++) {
       final r = _rows[i];
       final grams = int.tryParse(r.grams.text.trim());
-      if (r.food == null && grams == null) continue; 
+      if (r.food == null && grams == null) continue;
       if (r.food == null) {
         errors.add('Bahan ${i + 1}: pilih bahan makanan.');
         continue;

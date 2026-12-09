@@ -5,12 +5,7 @@ import '../../../shared/utils/format.dart';
 import '../models/food_item.dart';
 
 class FoodCard extends StatelessWidget {
-  const FoodCard({
-    super.key,
-    required this.item,
-    this.onEdit,
-    this.onDelete,
-  });
+  const FoodCard({super.key, required this.item, this.onEdit, this.onDelete});
 
   final FoodItem item;
 
@@ -115,19 +110,17 @@ class FoodCard extends StatelessWidget {
   }
 
   Widget _photoPlaceholder() => Container(
-        color: AppColors.boxDark,
-        alignment: Alignment.center,
-        child: const Text(
-          '[foto makanan]',
-          style: TextStyle(color: AppColors.bg, fontSize: 12),
-        ),
-      );
+    color: AppColors.boxDark,
+    alignment: Alignment.center,
+    child: const Text(
+      '[foto makanan]',
+      style: TextStyle(color: AppColors.bg, fontSize: 12),
+    ),
+  );
 
   ButtonStyle _adminButtonStyle() => FilledButton.styleFrom(
-        backgroundColor: AppColors.secondary,
-        foregroundColor: AppColors.ink,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-      );
+    backgroundColor: AppColors.secondary,
+    foregroundColor: AppColors.ink,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+  );
 }

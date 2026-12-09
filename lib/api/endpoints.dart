@@ -5,7 +5,8 @@
 class Endpoints {
   Endpoints._();
 
-  static const String baseUrl = 'https://ilham-naufal-foodprint.pws.cs.ui.ac.id';
+  static const String baseUrl =
+      'https://ilham-naufal-foodprint.pws.cs.ui.ac.id';
   static const String api = '$baseUrl/api/v1';
   static const String login = '$api/auth/login/';
   static const String logout = '$api/auth/logout/';

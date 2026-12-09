@@ -116,10 +116,14 @@ class ModuleHomePage extends StatelessWidget {
                     const Spacer(),
                     Text(
                       module.name,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.ink),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(color: AppColors.ink),
                     ),
                     const SizedBox(height: 4),
-                    Text(module.description, style: const TextStyle(color: AppColors.ink)),
+                    Text(
+                      module.description,
+                      style: const TextStyle(color: AppColors.ink),
+                    ),
                   ],
                 ),
               ),

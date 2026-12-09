@@ -134,7 +134,8 @@ class _IntakeViewState extends State<_IntakeView> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// Buka form tambah (log kosong) atau edit, lalu muat ulang daftar.
@@ -151,7 +152,11 @@ class _IntakeViewState extends State<_IntakeView> {
       ),
     );
     if (saved == null || !mounted) return;
-    _showMessage(log == null ? 'Catatan berhasil ditambahkan' : 'Catatan berhasil diperbarui');
+    _showMessage(
+      log == null
+          ? 'Catatan berhasil ditambahkan'
+          : 'Catatan berhasil diperbarui',
+    );
     // Pindah ke tanggal catatan yang disimpan supaya langsung terlihat
     _changeDate(saved.date);
   }
@@ -161,7 +166,9 @@ class _IntakeViewState extends State<_IntakeView> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text('Hapus ${log.foodName}?'),
-        content: const Text('Catatan yang sudah dihapus tidak bisa dikembalikan.'),
+        content: const Text(
+          'Catatan yang sudah dihapus tidak bisa dikembalikan.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -223,12 +230,17 @@ class _IntakeViewState extends State<_IntakeView> {
             tooltip: 'Hari sebelumnya',
             color: AppColors.box,
             icon: const Icon(Icons.chevron_left),
-            onPressed: () => _changeDate(_date.subtract(const Duration(days: 1))),
+            onPressed: () =>
+                _changeDate(_date.subtract(const Duration(days: 1))),
           ),
           Expanded(
             child: TextButton.icon(
               onPressed: _pickDate,
-              icon: const Icon(Icons.calendar_today, size: 18, color: AppColors.box),
+              icon: const Icon(
+                Icons.calendar_today,
+                size: 18,
+                color: AppColors.box,
+              ),
               label: Text(
                 formatLongDate(_date),
                 style: const TextStyle(
@@ -250,15 +262,19 @@ class _IntakeViewState extends State<_IntakeView> {
     );
   }
 
-  Widget _buildBody(BuildContext context, AsyncSnapshot<List<ConsumptionLog>> snapshot) {
+  Widget _buildBody(
+    BuildContext context,
+    AsyncSnapshot<List<ConsumptionLog>> snapshot,
+  ) {
     if (snapshot.connectionState != ConnectionState.done) {
       return _scrollable(const CircularProgressIndicator(color: AppColors.box));
     }
 
     if (snapshot.hasError) {
       final error = snapshot.error;
-      final message =
-          error is ApiException ? error.message : 'Terjadi kesalahan tak terduga.';
+      final message = error is ApiException
+          ? error.message
+          : 'Terjadi kesalahan tak terduga.';
       return _scrollable(
         Column(
           mainAxisSize: MainAxisSize.min,
@@ -323,7 +339,10 @@ class _IntakeViewState extends State<_IntakeView> {
             const Spacer(),
             Text(
               '${subtotal.toStringAsFixed(2)} kg CO₂e',
-              style: const TextStyle(color: AppColors.text, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                color: AppColors.text,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ],
         ),

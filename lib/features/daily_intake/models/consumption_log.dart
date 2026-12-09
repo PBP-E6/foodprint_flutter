@@ -25,12 +25,12 @@ class LogInput {
   final String note;
 
   Map<String, dynamic> toJson() => {
-        'food': foodId,
-        'grams': grams,
-        'meal': meal,
-        'date': formatApiDate(date),
-        'note': note,
-      };
+    'food': foodId,
+    'grams': grams,
+    'meal': meal,
+    'date': formatApiDate(date),
+    'note': note,
+  };
 }
 
 /// Satu catatan makan dari endpoint /api/v1/intake/.

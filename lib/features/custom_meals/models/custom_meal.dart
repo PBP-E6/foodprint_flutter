@@ -42,13 +42,13 @@ class CustomMeal {
   final String imageUrl;
   final bool isPublic;
   final bool isOwner;
-  final String? owner; 
-  final String level; 
+  final String? owner;
+  final String level;
   final String levelLabel;
   final double totalEmission;
   final int totalGrams;
   final int itemCount;
-  final List<CustomMealItem> items; 
+  final List<CustomMealItem> items;
 
   const CustomMeal({
     required this.id,

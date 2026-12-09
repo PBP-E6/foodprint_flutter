@@ -16,7 +16,9 @@ class IntakeSummaryCard extends StatelessWidget {
         ? null
         : logs.reduce((a, b) => b.emission > a.emission ? b : a);
     // Hindari pembagian dengan nol kalau semua emisi 0
-    final topPercent = top == null || total == 0 ? 0 : (top.emission / total * 100).round();
+    final topPercent = top == null || total == 0
+        ? 0
+        : (top.emission / total * 100).round();
 
     return Card(
       color: AppColors.box,
@@ -29,7 +31,10 @@ class IntakeSummaryCard extends StatelessWidget {
           children: [
             const Text(
               'Total emisi',
-              style: TextStyle(color: AppColors.secondary, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: AppColors.secondary,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 4),
             Text.rich(
@@ -37,7 +42,10 @@ class IntakeSummaryCard extends StatelessWidget {
                 children: [
                   TextSpan(
                     text: total.toStringAsFixed(2),
-                    style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900),
+                    style: const TextStyle(
+                      fontSize: 40,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                   const TextSpan(
                     text: ' kg CO₂e',
@@ -55,7 +63,10 @@ class IntakeSummaryCard extends StatelessWidget {
               const Divider(height: 28, color: AppColors.secondary),
               const Text(
                 'Penyumbang terbesar',
-                style: TextStyle(color: AppColors.secondary, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: AppColors.secondary,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 4),
               Text(
@@ -83,7 +94,10 @@ class IntakeSummaryCard extends StatelessWidget {
                   const SizedBox(width: 12),
                   Text(
                     '$topPercent% dari total',
-                    style: const TextStyle(color: AppColors.bg, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      color: AppColors.bg,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),

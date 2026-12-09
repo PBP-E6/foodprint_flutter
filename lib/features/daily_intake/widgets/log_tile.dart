@@ -56,7 +56,10 @@ class LogTile extends StatelessWidget {
                       log.note,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: AppColors.ink, fontSize: 13),
+                      style: const TextStyle(
+                        color: AppColors.ink,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ],
@@ -75,7 +78,10 @@ class LogTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: levelColor(log.level),
                     borderRadius: BorderRadius.circular(50),
