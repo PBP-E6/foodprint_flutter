@@ -110,4 +110,5 @@ $ flutter run
 Design system aplikasi mobile mengikuti situs web agar selaras.
 
 ## AI DISCLOSURE 
-1. 001 /
+1. `001` / `daily_intake` - membuat endpoint DRF untuk `ConsumptionLog` di proyek Django (daftar catatan per tanggal, tambah, ubah, dan hapus dengan token authentication) beserta unit test-nya, lalu membuat halaman Daily Intake Tracker di Flutter: model dan pengolahan JSON, service untuk pemanggilan API secara asinkron, daftar catatan per tanggal yang dikelompokkan per waktu makan dengan total emisi dan penyumbang terbesar, form tambah/edit catatan, hapus dengan konfirmasi, serta widget test:  
+Dibantu menggunakan LLM Claude (Anthropic)
