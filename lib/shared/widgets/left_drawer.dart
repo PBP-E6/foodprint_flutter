@@ -23,7 +23,7 @@ class LeftDrawer extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 Image.asset(
-                  'assets/images/foodprint_logo.png',
+                  'assets/images/logo.png',
                   width: 35,
                   height: 35,
                   fit: BoxFit.contain,

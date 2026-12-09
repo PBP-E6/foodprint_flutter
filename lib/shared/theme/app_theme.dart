@@ -3,16 +3,17 @@ import 'package:material_ui/material_ui.dart';
 import 'app_colors.dart';
 
 ThemeData buildAppTheme() {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: AppColors.bg,
-    brightness: Brightness.light,
-  ).copyWith(
-    primary: AppColors.bg,
-    onPrimary: AppColors.text,
-    secondary: AppColors.secondary,
-    surface: AppColors.box,
-    onSurface: AppColors.ink,
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: AppColors.bg,
+        brightness: Brightness.light,
+      ).copyWith(
+        primary: AppColors.bg,
+        onPrimary: AppColors.text,
+        secondary: AppColors.secondary,
+        surface: AppColors.box,
+        onSurface: AppColors.ink,
+      );
 
   return ThemeData(
     useMaterial3: true,
@@ -30,8 +31,8 @@ ThemeData buildAppTheme() {
       ),
     ),
     textTheme: ThemeData.light().textTheme.apply(
-          bodyColor: AppColors.text,
-          displayColor: AppColors.text,
-        ),
+      bodyColor: AppColors.text,
+      displayColor: AppColors.text,
+    ),
   );
 }
