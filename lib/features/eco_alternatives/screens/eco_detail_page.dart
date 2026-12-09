@@ -53,7 +53,8 @@ class _EcoDetailPageState extends State<EcoDetailPage> {
   }
 
   Future<void> _load() async {
-    setState(() => _error = null);
+    // Hindari setState saat dipanggil pertama kali dari initState.
+    if (_error != null) setState(() => _error = null);
     try {
       final topic = await widget.api.fetchTopic(widget.topicId);
       if (mounted) setState(() => _topic = topic);

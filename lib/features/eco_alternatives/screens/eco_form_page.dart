@@ -267,7 +267,8 @@ class _EcoFormPageState extends State<EcoFormPage> {
   }) {
     return DropdownMenu<int>(
       key: key,
-      initialSelection: selected,
+      // null supaya petunjuk (hint) tampil saat belum memilih makanan.
+      initialSelection: selected == _noFood ? null : selected,
       expandedInsets: EdgeInsets.zero,
       enableFilter: true,
       requestFocusOnTap: true,

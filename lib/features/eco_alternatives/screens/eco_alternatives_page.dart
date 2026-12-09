@@ -24,7 +24,6 @@ class EcoAlternativesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final loggedIn = context.watch<AuthService>().isLoggedIn;
     return Scaffold(
       backgroundColor: AppColors.bg,
       appBar: AppBar(
@@ -35,15 +34,13 @@ class EcoAlternativesPage extends StatelessWidget {
         backgroundColor: AppColors.box,
         foregroundColor: AppColors.bg,
       ),
-      // Key berganti saat login/logout supaya daftar dimuat ulang dengan
-      // token terbaru (status upvote dan hak edit ikut berubah).
-      body: _EcoListView(key: ValueKey(loggedIn), client: client),
+      body: _EcoListView(client: client),
     );
   }
 }
 
 class _EcoListView extends StatefulWidget {
-  const _EcoListView({super.key, this.client});
+  const _EcoListView({this.client});
 
   final http.Client? client;
 
@@ -52,6 +49,7 @@ class _EcoListView extends StatefulWidget {
 }
 
 class _EcoListViewState extends State<_EcoListView> {
+  late final AuthService _auth;
   late final EcoApi _api;
   final _search = TextEditingController();
   Timer? _debounce;
@@ -66,12 +64,18 @@ class _EcoListViewState extends State<_EcoListView> {
   @override
   void initState() {
     super.initState();
-    _api = EcoApi(context.read<AuthService>(), client: widget.client);
+    _auth = context.read<AuthService>();
+    _api = EcoApi(_auth, client: widget.client);
     _future = _api.fetchTopics(query: _query, sort: _sort);
+    // Muat ulang saat login/logout supaya status upvote dan hak edit
+    // mengikuti user yang aktif. State (dan klien HTTP) tetap sama, jadi
+    // halaman detail yang sedang terbuka tidak ikut terputus.
+    _auth.addListener(_reload);
   }
 
   @override
   void dispose() {
+    _auth.removeListener(_reload);
     _debounce?.cancel();
     _search.dispose();
     _api.close();
@@ -120,7 +124,7 @@ class _EcoListViewState extends State<_EcoListView> {
 
   /// Tamu diarahkan ke login dulu; yang sudah login langsung ke form.
   Future<void> _openCreate() async {
-    if (!context.read<AuthService>().isLoggedIn) {
+    if (!_auth.isLoggedIn) {
       await Navigator.push(
         context,
         MaterialPageRoute<void>(builder: (_) => const LoginPage()),
