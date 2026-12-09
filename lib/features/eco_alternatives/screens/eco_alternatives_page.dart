@@ -6,11 +6,13 @@ import 'package:provider/provider.dart';
 
 import '../../../api/auth_service.dart';
 import '../../../shared/theme/app_colors.dart';
-import '../../food_catalog/services/food_api.dart' show ApiException;
+import '../../auth/login_page.dart';
+import '../../food_catalog/services/food_api.dart' show ApiException, FoodApi;
 import '../models/eco_alternative.dart';
 import '../services/eco_api.dart';
 import '../widgets/eco_card.dart';
 import 'eco_detail_page.dart';
+import 'eco_form_page.dart';
 
 /// Halaman forum Eco-Alternatives: saran makanan pengganti yang lebih rendah
 /// karbon. Bisa dibaca tamu, sama seperti halaman web-nya.
@@ -106,10 +108,41 @@ class _EcoListViewState extends State<_EcoListView> {
     await Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (_) => EcoDetailPage(api: _api, topicId: topic.id),
+        builder: (_) => EcoDetailPage(
+          api: _api,
+          topicId: topic.id,
+          client: widget.client,
+        ),
       ),
     );
     if (mounted) _reload();
+  }
+
+  /// Tamu diarahkan ke login dulu; yang sudah login langsung ke form.
+  Future<void> _openCreate() async {
+    if (!context.read<AuthService>().isLoggedIn) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute<void>(builder: (_) => const LoginPage()),
+      );
+      return;
+    }
+    final created = await Navigator.push<EcoAlternative>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            EcoFormPage(api: _api, foodApi: FoodApi(client: widget.client)),
+      ),
+    );
+    if (created == null || !mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Topik berhasil dibuat')));
+    // Tampilkan dari yang terbaru supaya topik baru langsung terlihat.
+    _search.clear();
+    _query = '';
+    _sort = 'latest';
+    _reload();
   }
 
   Future<void> _onRefresh() async {
@@ -123,19 +156,29 @@ class _EcoListViewState extends State<_EcoListView> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _buildHeader(),
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: _onRefresh,
-            child: FutureBuilder<List<EcoAlternative>>(
-              future: _future,
-              builder: _buildBody,
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openCreate,
+        backgroundColor: AppColors.box,
+        foregroundColor: AppColors.bg,
+        icon: const Icon(Icons.add),
+        label: const Text('Buat topik'),
+      ),
+      body: Column(
+        children: [
+          _buildHeader(),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _onRefresh,
+              child: FutureBuilder<List<EcoAlternative>>(
+                future: _future,
+                builder: _buildBody,
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

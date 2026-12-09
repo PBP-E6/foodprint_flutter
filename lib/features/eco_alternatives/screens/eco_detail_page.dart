@@ -1,3 +1,4 @@
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -5,18 +6,27 @@ import '../../../api/auth_service.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/utils/format.dart';
 import '../../auth/login_page.dart';
-import '../../food_catalog/services/food_api.dart' show ApiException;
+import '../../food_catalog/services/food_api.dart' show ApiException, FoodApi;
 import '../models/eco_alternative.dart';
 import '../services/eco_api.dart';
 import '../utils/eco_format.dart';
 import '../widgets/eco_card.dart';
+import 'eco_form_page.dart';
 
 /// Detail satu topik: perbandingan emisi, upvote, dan balasan.
 class EcoDetailPage extends StatefulWidget {
-  const EcoDetailPage({super.key, required this.api, required this.topicId});
+  const EcoDetailPage({
+    super.key,
+    required this.api,
+    required this.topicId,
+    this.client,
+  });
 
   final EcoApi api;
   final int topicId;
+
+  /// Dipakai untuk memuat katalog di form edit; bisa diganti saat testing.
+  final http.Client? client;
 
   @override
   State<EcoDetailPage> createState() => _EcoDetailPageState();
@@ -128,6 +138,41 @@ class _EcoDetailPageState extends State<EcoDetailPage> {
     }
   }
 
+  Future<void> _editTopic() async {
+    final saved = await Navigator.push<EcoAlternative>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EcoFormPage(
+          api: widget.api,
+          foodApi: FoodApi(client: widget.client),
+          topic: _topic,
+        ),
+      ),
+    );
+    if (saved == null || !mounted) return;
+    _showMessage('Topik berhasil diperbarui');
+    await _load();
+  }
+
+  Future<void> _deleteTopic() async {
+    final confirmed = await _confirm(
+      title: 'Hapus topik ini?',
+      body: 'Topik beserta semua balasannya akan dihapus permanen.',
+    );
+    if (confirmed != true) return;
+    try {
+      await widget.api.deleteTopic(widget.topicId);
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.pop(context);
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Topik berhasil dihapus')),
+      );
+    } on ApiException catch (e) {
+      if (mounted) _showMessage(e.message);
+    }
+  }
+
   Future<bool?> _confirm({required String title, required String body}) {
     return showDialog<bool>(
       context: context,
@@ -160,6 +205,19 @@ class _EcoDetailPageState extends State<EcoDetailPage> {
         ),
         backgroundColor: AppColors.box,
         foregroundColor: AppColors.bg,
+        actions: [
+          // Menu ubah/hapus hanya untuk pembuat topik dan admin.
+          if (_topic?.canEdit ?? false)
+            PopupMenuButton<String>(
+              tooltip: 'Pilihan',
+              onSelected: (value) =>
+                  value == 'edit' ? _editTopic() : _deleteTopic(),
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'edit', child: Text('Edit topik')),
+                PopupMenuItem(value: 'delete', child: Text('Hapus topik')),
+              ],
+            ),
+        ],
       ),
       body: _buildBody(),
     );
