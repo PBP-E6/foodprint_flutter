@@ -30,4 +30,13 @@ void main() {
     expect(Endpoints.customMeal(7), '${Endpoints.customMeals}7/');
     expect(Endpoints.ecoAlternative(2), '${Endpoints.ecoAlternatives}2/');
   });
+
+  test('Eco-Alternatives actions live under the topic url', () {
+    expect(Endpoints.ecoUpvote(2), '${Endpoints.ecoAlternatives}2/upvote/');
+    expect(Endpoints.ecoReplies(2), '${Endpoints.ecoAlternatives}2/replies/');
+    expect(
+      Endpoints.ecoReply(2, 8),
+      '${Endpoints.ecoAlternatives}2/replies/8/',
+    );
+  });
 }
