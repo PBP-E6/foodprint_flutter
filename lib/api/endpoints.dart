@@ -10,23 +10,25 @@ class Endpoints {
   static const String login = '$api/auth/login/';
   static const String logout = '$api/auth/logout/';
 
-  // Food Catalog: bisa dibuka tanpa login. Filter: ?category= dan ?search=
+  // Food Catalog: dibaca publik, diubah admin. Filter: ?q=, ?category=, ?page=, ?page_size=
   static const String foods = '$api/foods/';
+  static const String foodCategories = '$api/foods/categories/';
   static String food(int id) => '$foods$id/';
 
-  // Daily Intake Tracker: harus login, hanya catatan milik sendiri. Filter: ?date=YYYY-MM-DD
+  // Daily Intake Tracker: harus login, hanya catatan milik sendiri.
+  // GET ?date=YYYY-MM-DD dan POST di intake, GET/PUT/PATCH/DELETE di intakeLog.
   static const String intake = '$api/intake/';
   static String intakeLog(int id) => '$intake$id/';
 
-  // Carbon Goals: harus login, hanya target milik sendiri.
+  // Carbon Goals: harus login. Satu target per user, jadi cukup satu endpoint
+  // (GET/POST/PUT/DELETE) yang juga mengirim emisi hari ini.
   static const String goals = '$api/goals/';
-  static String goal(int id) => '$goals$id/';
 
   // Custom Meals: paket publik + paket milik sendiri.
   static const String customMeals = '$api/custom-meals/';
   static String customMeal(int id) => '$customMeals$id/';
 
-  // Eco-Alternatives: bisa dibuka tanpa login. Filter: ?q=
+  // Eco-Alternatives: belum tersedia di server.
   static const String ecoAlternatives = '$api/eco-alternatives/';
   static String ecoAlternative(int id) => '$ecoAlternatives$id/';
 }
