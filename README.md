@@ -104,6 +104,13 @@ $ flutter pub get
 $ flutter run
 ```
 
+## Deployment
+* **APK Release (GitHub Releases):** [Unduh FoodPrint APK Terbaru](https://github.com/PBP-E6/foodprint_flutter/releases)
+* **Cara Instalasi:**
+  1. Buka tautan GitHub Releases di atas dan unduh file `app-release.apk` pada bagian **Assets** di rilis terbaru.
+  2. Buka file `.apk` di perangkat Android (izinkan instalasi dari sumber tidak dikenal / *Install from unknown sources* jika diminta).
+  3. Jalankan aplikasi **FoodPrint**.
+
 ## Video
 
 [Tonton video FoodPrint di YouTube](https://youtu.be/cLd2EyQP5cs)
