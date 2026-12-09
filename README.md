@@ -107,6 +107,10 @@ $ flutter run
 ## Link Video
 https://youtu.be/cLd2EyQP5cs
 
+## Video
+
+[Tonton video FoodPrint di YouTube](https://youtu.be/cLd2EyQP5cs)
+
 ## Link Figma
 
 [Link Figma](https://www.figma.com/design/JzwVtphEMM1R7hcIT7Le1B/PTS?t=PJLSwtUSlqEdyDIW-1)
