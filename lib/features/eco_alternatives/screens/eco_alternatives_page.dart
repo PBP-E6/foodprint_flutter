@@ -10,6 +10,7 @@ import '../../food_catalog/services/food_api.dart' show ApiException;
 import '../models/eco_alternative.dart';
 import '../services/eco_api.dart';
 import '../widgets/eco_card.dart';
+import 'eco_detail_page.dart';
 
 /// Halaman forum Eco-Alternatives: saran makanan pengganti yang lebih rendah
 /// karbon. Bisa dibaca tamu, sama seperti halaman web-nya.
@@ -97,6 +98,18 @@ class _EcoListViewState extends State<_EcoListView> {
     if (sort == _sort) return;
     _sort = sort;
     _reload();
+  }
+
+  /// Buka detail topik; daftar dimuat ulang saat kembali karena jumlah
+  /// upvote atau balasan mungkin berubah.
+  Future<void> _openDetail(EcoAlternative topic) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => EcoDetailPage(api: _api, topicId: topic.id),
+      ),
+    );
+    if (mounted) _reload();
   }
 
   Future<void> _onRefresh() async {
@@ -227,7 +240,10 @@ class _EcoListViewState extends State<_EcoListView> {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
       itemCount: topics.length,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, index) => EcoCard(topic: topics[index]),
+      itemBuilder: (context, index) => EcoCard(
+        topic: topics[index],
+        onTap: () => _openDetail(topics[index]),
+      ),
     );
   }
 
