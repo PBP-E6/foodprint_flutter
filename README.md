@@ -104,8 +104,8 @@ $ flutter pub get
 $ flutter run
 ```
 
-## Deployment
-- 
+## Link Video
+https://youtu.be/cLd2EyQP5cs
 
 ## Link Figma
 
