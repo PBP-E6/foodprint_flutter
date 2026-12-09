@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -24,6 +26,8 @@ class CustomMealsPage extends StatefulWidget {
 
 class _CustomMealsPageState extends State<CustomMealsPage> {
   final _searchCtrl = TextEditingController();
+  Timer? _debounce;
+
   String _scope = 'all';
   String _level = '';
   late Future<List<CustomMeal>> _future;
@@ -42,6 +46,7 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _auth.removeListener(_onAuthChanged);
     _searchCtrl.dispose();
     super.dispose();
@@ -50,8 +55,13 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
   void _onAuthChanged() {
     final now = _auth.isLoggedIn;
     if (now == _wasLoggedIn) return;
+
     _wasLoggedIn = now;
-    if (!now && _scope == 'mine') _scope = 'all';
+
+    if (!now && _scope == 'mine') {
+      _scope = 'all';
+    }
+
     if (mounted) _reload();
   }
 
@@ -64,6 +74,16 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
   }
 
   void _reload() => setState(_load);
+
+  // Pencarian otomatis dengan debounce 400 ms.
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+
+    _debounce = Timer(const Duration(milliseconds: 400), () {
+      if (!mounted) return;
+      _reload();
+    });
+  }
 
   Future<void> _openForm([CustomMeal? meal]) async {
     // Sama dengan web: belum login diarahkan ke halaman login.
@@ -93,8 +113,9 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
     );
 
     if (!mounted) return;
+
     if (msg != null) fpToast(context, msg);
-    _reload(); // detail bisa mengubah atau menghapus paket
+    _reload(); // Detail bisa mengubah atau menghapus paket.
   }
 
   Future<void> _delete(CustomMeal meal) async {
@@ -143,6 +164,8 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
               ),
             ),
           ),
+
+          // Kolom pencarian.
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
             child: Row(
@@ -151,7 +174,11 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
                   child: TextField(
                     controller: _searchCtrl,
                     textInputAction: TextInputAction.search,
-                    onSubmitted: (_) => _reload(),
+                    onChanged: _onSearchChanged,
+                    onSubmitted: (_) {
+                      _debounce?.cancel();
+                      _reload();
+                    },
                     style: FpText.body(13),
                     decoration: InputDecoration(
                       hintText: 'Cari paket makanan...',
@@ -176,12 +203,17 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
                 FpButton(
                   'Cari',
                   style: FpButtonStyle.light,
-                  onPressed: _reload,
+                  onPressed: () {
+                    _debounce?.cancel();
+                    _reload();
+                  },
                 ),
               ],
             ),
           ),
+
           _chips(isLoggedIn),
+
           Expanded(
             child: FutureBuilder<List<CustomMeal>>(
               future: _future,
@@ -229,6 +261,7 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
                   },
                   child: meals.isEmpty
                       ? ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
                           children: [
                             const SizedBox(height: 80),
                             Center(
