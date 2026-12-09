@@ -146,6 +146,8 @@ class _FoodFormPageState extends State<FoodFormPage> {
 
   InputDecoration _decoration(String hint) => InputDecoration(
     hintText: hint,
+    hintStyle: const TextStyle(color: Colors.black45),
+    errorStyle: const TextStyle(color: AppColors.box),
     filled: true,
     fillColor: AppColors.text,
     contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -182,6 +184,7 @@ class _FoodFormPageState extends State<FoodFormPage> {
           children: [
             Expanded(
               child: TextField(
+                style: const TextStyle(color: AppColors.ink),
                 controller: _search,
                 decoration: _decoration('nama Prancis, mis. epinard'),
                 onSubmitted: (_) => _searchAgribalyse(),
@@ -259,6 +262,7 @@ class _FoodFormPageState extends State<FoodFormPage> {
                 child: TextFormField(
                   controller: _name,
                   decoration: _decoration('Nama makanan'),
+                  style: const TextStyle(color: AppColors.ink),
                   validator: (String? value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Nama tidak boleh kosong!';
@@ -277,17 +281,21 @@ class _FoodFormPageState extends State<FoodFormPage> {
                     : DropdownButtonFormField<String>(
                         decoration: _decoration('Pilih kategori'),
                         initialValue: _category,
+                        style: const TextStyle(color: AppColors.ink),   
+                        dropdownColor: AppColors.box,                  
+                        iconEnabledColor: AppColors.ink,
+                        borderRadius: BorderRadius.circular(16),
                         items: _categories
-                            .map(
-                              (c) => DropdownMenuItem(
-                                value: c.value,
-                                child: Text(c.label),
-                              ),
-                            )
+                            .map((c) => DropdownMenuItem(
+                                  value: c.value,
+                                  child: Text(
+                                    c.label,
+                                    style: const TextStyle(color: AppColors.ink),
+                                  ),
+                                ))
                             .toList(),
                         onChanged: (String? v) => setState(() => _category = v),
-                        validator: (String? v) =>
-                            v == null ? 'Pilih kategori!' : null,
+                        validator: (String? v) => v == null ? 'Pilih kategori!' : null,
                       ),
               ),
 
@@ -296,6 +304,7 @@ class _FoodFormPageState extends State<FoodFormPage> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: TextFormField(
+                  style: const TextStyle(color: AppColors.ink),
                   controller: _carbon,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -317,6 +326,7 @@ class _FoodFormPageState extends State<FoodFormPage> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: TextFormField(
+                  style: const TextStyle(color: AppColors.ink),
                   controller: _imageUrl,
                   keyboardType: TextInputType.url,
                   decoration: _decoration('https://...'),
