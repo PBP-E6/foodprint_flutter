@@ -333,10 +333,7 @@ class _FoodFormPageState extends State<FoodFormPage> {
                   padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
                   child: Text(
                     'Sumber: Agribalyse ($_agribalyseRef)',
-                    style: const TextStyle(
-                      color: AppColors.text,
-                      fontSize: 11,
-                    ),
+                    style: const TextStyle(color: AppColors.text, fontSize: 11),
                   ),
                 ),
 
