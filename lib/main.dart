@@ -10,6 +10,8 @@ import 'shared/widgets/left_drawer.dart';
 import 'package:provider/provider.dart';
 
 import 'api/auth_service.dart';
+import 'shared/theme/app_theme.dart';
+import 'shared/theme/app_colors.dart';
 
 void main() {
   runApp(
@@ -27,10 +29,7 @@ class FoodPrintApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'FoodPrint',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF31582B)),
-        useMaterial3: true,
-      ),
+      theme: buildAppTheme(),
       home: const ModuleHomePage(),
     );
   }
@@ -113,14 +112,14 @@ class ModuleHomePage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(module.icon, size: 32),
+                    Icon(module.icon, size: 32, color: AppColors.ink),
                     const Spacer(),
                     Text(
                       module.name,
-                      style: Theme.of(context).textTheme.titleMedium,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.ink),
                     ),
                     const SizedBox(height: 4),
-                    Text(module.description),
+                    Text(module.description, style: const TextStyle(color: AppColors.ink)),
                   ],
                 ),
               ),
