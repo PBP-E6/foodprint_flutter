@@ -1,14 +1,16 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../shared/themes/foodprint_colors.dart';
-import '../../../shared/themes/foodprint_text.dart';
+import 'package:provider/provider.dart';
+import 'package:foodprint_flutter/api/auth_service.dart';
+
+import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_text.dart';
 import '../../../shared/widgets/left_drawer.dart';
 import '../data/custom_meal_repository.dart';
-import '../data/meal_auth.dart';
 import '../data/meal_repo.dart';
 import '../models/custom_meal.dart';
 import '../widgets/custom_meal_card.dart';
 import '../widgets/delete_meal_dialog.dart';
-import '../widgets/fp_app_bar.dart';
+import '../../../shared/widgets/app_bar.dart';
 import '../widgets/fp_button.dart';
 import '../widgets/fp_toast.dart';
 import 'custom_meal_detail_page.dart';
@@ -41,17 +43,22 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
 
   void _load() {
     _future = mealRepo.fetchMeals(
-        q: _searchCtrl.text.trim(), scope: _scope, level: _level);
+      q: _searchCtrl.text.trim(),
+      scope: _scope,
+      level: _level,
+    );
   }
 
   void _reload() => setState(_load);
 
   Future<void> _openForm([CustomMeal? meal]) async {
-    // Sama dengan web: belum login diarahkan ke halaman login.
-    if (!MealAuth.loggedIn) {
+    final isLoggedIn = context.read<AuthService>().isLoggedIn;
+
+    if (!isLoggedIn) {
       openLogin(context);
       return;
     }
+
     final msg = await Navigator.push<String>(
       context,
       MaterialPageRoute(
@@ -59,6 +66,7 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
         builder: (_) => CustomMealFormPage(mealId: meal?.id),
       ),
     );
+
     if (msg != null && mounted) {
       fpToast(context, msg);
       _reload();
@@ -70,36 +78,46 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
       context,
       MaterialPageRoute(builder: (_) => CustomMealDetailPage(mealId: id)),
     );
+
     if (!mounted) return;
     if (msg != null) fpToast(context, msg);
-    _reload(); // detail bisa mengubah atau menghapus paket
+    _reload();
   }
 
   Future<void> _delete(CustomMeal meal) async {
     if (!await confirmDeleteMeal(context, meal.name)) return;
+
     try {
       await mealRepo.deleteMeal(meal.id);
+
       if (!mounted) return;
+
       fpToast(context, 'Paket "${meal.name}" dihapus.');
       _reload();
     } catch (e) {
-      if (mounted) fpToast(context, mealErrorText(e), error: true);
+      if (mounted) {
+        fpToast(context, mealErrorText(e), error: true);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isLoggedIn = context.watch<AuthService>().isLoggedIn;
+
     return Scaffold(
-      backgroundColor: FpColors.forest,
+      backgroundColor: AppColors.bg,
       appBar: const FpAppBar(),
-      drawer: const LeftDrawer(), // sesuaikan kalau LeftDrawer butuh parameter
+      drawer: const LeftDrawer(),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: FpColors.lime,
-        foregroundColor: FpColors.forest,
+        backgroundColor: AppColors.box,
+        foregroundColor: AppColors.bg,
         onPressed: () => _openForm(),
         icon: const Icon(Icons.add),
-        label: Text('Tambah paket',
-            style: FpText.body(13, weight: FontWeight.w800)),
+        label: Text(
+          'Tambah paket',
+          style: FpText.body(13, weight: FontWeight.w800),
+        ),
       ),
       body: Column(
         children: [
@@ -110,71 +128,97 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Custom Meals', style: FpText.title(34, color: Colors.white)),
+                  Text(
+                    'Custom Meals',
+                    style: FpText.title(34, color: Colors.white),
+                  ),
                   const SizedBox(height: 4),
-                  Text('Racik paket makananmu dan lihat total jejak karbonnya.',
-                      style: FpText.body(13, color: Colors.white)),
+                  Text(
+                    'Racik paket makananmu dan lihat total jejak karbonnya.',
+                    style: FpText.body(13, color: Colors.white),
+                  ),
                 ],
               ),
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-            child: Row(children: [
-              Expanded(
-                child: TextField(
-                  controller: _searchCtrl,
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: (_) => _reload(),
-                  style: FpText.body(13),
-                  decoration: InputDecoration(
-                    hintText: 'Cari paket makanan...',
-                    hintStyle: FpText.body(13, color: FpColors.muted),
-                    prefixIcon:
-                        const Icon(Icons.search, color: FpColors.muted, size: 20),
-                    filled: true,
-                    fillColor: FpColors.input,
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(999),
-                      borderSide: BorderSide.none,
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _searchCtrl,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (_) => _reload(),
+                    style: FpText.body(13),
+                    decoration: InputDecoration(
+                      hintText: 'Cari paket makanan...',
+                      hintStyle: FpText.body(13, color: AppColors.muted),
+                      prefixIcon: const Icon(
+                        Icons.search,
+                        color: AppColors.muted,
+                        size: 20,
+                      ),
+                      filled: true,
+                      fillColor: AppColors.input,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(999),
+                        borderSide: BorderSide.none,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              FpButton('Cari', style: FpButtonStyle.light, onPressed: _reload),
-            ]),
+                const SizedBox(width: 10),
+                FpButton(
+                  'Cari',
+                  style: FpButtonStyle.light,
+                  onPressed: _reload,
+                ),
+              ],
+            ),
           ),
-          _chips(),
+          _chips(isLoggedIn),
           Expanded(
             child: FutureBuilder<List<CustomMeal>>(
               future: _future,
               builder: (context, snap) {
                 if (snap.connectionState != ConnectionState.done) {
                   return const Center(
-                      child: CircularProgressIndicator(color: FpColors.lime));
+                    child: CircularProgressIndicator(color: AppColors.box),
+                  );
                 }
+
                 if (snap.hasError) {
                   return Center(
                     child: Padding(
                       padding: const EdgeInsets.all(24),
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Text(mealErrorText(snap.error!),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            mealErrorText(snap.error!),
                             textAlign: TextAlign.center,
-                            style: FpText.body(13, color: Colors.white)),
-                        const SizedBox(height: 8),
-                        FpButton('Coba lagi',
-                            style: FpButtonStyle.light, onPressed: _reload),
-                      ]),
+                            style: FpText.body(13, color: Colors.white),
+                          ),
+                          const SizedBox(height: 8),
+                          FpButton(
+                            'Coba lagi',
+                            style: FpButtonStyle.light,
+                            onPressed: _reload,
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 }
+
                 final meals = snap.data!;
+
                 return RefreshIndicator(
-                  color: FpColors.forest,
-                  backgroundColor: FpColors.lime,
+                  color: AppColors.bg,
+                  backgroundColor: AppColors.box,
                   onRefresh: () async {
                     _reload();
                     try {
@@ -182,19 +226,24 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
                     } catch (_) {}
                   },
                   child: meals.isEmpty
-                      ? ListView(children: [
-                          const SizedBox(height: 80),
-                          Center(
-                            child: Text('Belum ada paket yang cocok.',
-                                style: FpText.body(13, color: Colors.white)),
-                          ),
-                        ])
+                      ? ListView(
+                          children: [
+                            const SizedBox(height: 80),
+                            Center(
+                              child: Text(
+                                'Belum ada paket yang cocok.',
+                                style: FpText.body(13, color: Colors.white),
+                              ),
+                            ),
+                          ],
+                        )
                       : ListView.builder(
                           physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 96), // ruang FAB
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
                           itemCount: meals.length,
                           itemBuilder: (_, i) {
                             final m = meals[i];
+
                             return CustomMealCard(
                               meal: m,
                               onView: () => _openDetail(m.id),
@@ -212,21 +261,21 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
     );
   }
 
-  Widget _chips() {
+  Widget _chips(bool isLoggedIn) {
     Widget chip(String label, bool selected, VoidCallback onTap) => Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: ChoiceChip(
-            label: Text(label),
-            selected: selected,
-            showCheckmark: false,
-            selectedColor: FpColors.lime,
-            backgroundColor: FpColors.soft,
-            labelStyle: FpText.body(12, weight: FontWeight.w800),
-            side: BorderSide.none,
-            shape: const StadiumBorder(),
-            onSelected: (_) => onTap(),
-          ),
-        );
+      padding: const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        showCheckmark: false,
+        selectedColor: AppColors.box,
+        backgroundColor: AppColors.secondary,
+        labelStyle: FpText.body(12, weight: FontWeight.w800),
+        side: BorderSide.none,
+        shape: const StadiumBorder(),
+        onSelected: (_) => onTap(),
+      ),
+    );
 
     return SizedBox(
       height: 56,
@@ -239,16 +288,18 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
             _level = '';
             _reload();
           }),
-          // Seperti di web: "Punyaku" hanya untuk user yang login.
-          if (MealAuth.loggedIn)
+
+          if (isLoggedIn)
             chip('Punyaku', _scope == 'mine', () {
               _scope = 'mine';
               _reload();
             }),
+
           chip('Publik', _scope == 'public', () {
             _scope = 'public';
             _reload();
           }),
+
           for (final l in const ['rendah', 'sedang', 'tinggi'])
             chip('${l[0].toUpperCase()}${l.substring(1)}', _level == l, () {
               _level = _level == l ? '' : l;
