@@ -104,9 +104,6 @@ $ flutter pub get
 $ flutter run
 ```
 
-## Link Video
-https://youtu.be/cLd2EyQP5cs
-
 ## Video
 
 [Tonton video FoodPrint di YouTube](https://youtu.be/cLd2EyQP5cs)
