@@ -109,9 +109,7 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
   Future<void> _openDetail(int id) async {
     final msg = await Navigator.push<String>(
       context,
-      MaterialPageRoute(
-        builder: (_) => CustomMealDetailPage(mealId: id),
-      ),
+      MaterialPageRoute(builder: (_) => CustomMealDetailPage(mealId: id)),
     );
 
     if (!mounted) return;
@@ -184,10 +182,7 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
                     style: FpText.body(13),
                     decoration: InputDecoration(
                       hintText: 'Cari paket makanan...',
-                      hintStyle: FpText.body(
-                        13,
-                        color: AppColors.muted,
-                      ),
+                      hintStyle: FpText.body(13, color: AppColors.muted),
                       prefixIcon: const Icon(
                         Icons.search,
                         color: AppColors.muted,
@@ -196,9 +191,7 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
                       filled: true,
                       fillColor: AppColors.input,
                       isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: 14,
-                      ),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(999),
                         borderSide: BorderSide.none,
@@ -227,9 +220,7 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
               builder: (context, snap) {
                 if (snap.connectionState != ConnectionState.done) {
                   return const Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.box,
-                    ),
+                    child: CircularProgressIndicator(color: AppColors.box),
                   );
                 }
 
@@ -243,10 +234,7 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
                           Text(
                             mealErrorText(snap.error!),
                             textAlign: TextAlign.center,
-                            style: FpText.body(
-                              13,
-                              color: Colors.white,
-                            ),
+                            style: FpText.body(13, color: Colors.white),
                           ),
                           const SizedBox(height: 8),
                           FpButton(
@@ -279,22 +267,14 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
                             Center(
                               child: Text(
                                 'Belum ada paket yang cocok.',
-                                style: FpText.body(
-                                  13,
-                                  color: Colors.white,
-                                ),
+                                style: FpText.body(13, color: Colors.white),
                               ),
                             ),
                           ],
                         )
                       : ListView.builder(
                           physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.fromLTRB(
-                            16,
-                            0,
-                            16,
-                            96,
-                          ),
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
                           itemCount: meals.length,
                           itemBuilder: (_, i) {
                             final m = meals[i];
@@ -302,12 +282,8 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
                             return CustomMealCard(
                               meal: m,
                               onView: () => _openDetail(m.id),
-                              onEdit: m.isOwner
-                                  ? () => _openForm(m)
-                                  : null,
-                              onDelete: m.isOwner
-                                  ? () => _delete(m)
-                                  : null,
+                              onEdit: m.isOwner ? () => _openForm(m) : null,
+                              onDelete: m.isOwner ? () => _delete(m) : null,
                             );
                           },
                         ),
@@ -321,28 +297,20 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
   }
 
   Widget _chips(bool isLoggedIn) {
-    Widget chip(
-      String label,
-      bool selected,
-      VoidCallback onTap,
-    ) =>
-        Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: ChoiceChip(
-            label: Text(label),
-            selected: selected,
-            showCheckmark: false,
-            selectedColor: AppColors.box,
-            backgroundColor: AppColors.secondary,
-            labelStyle: FpText.body(
-              12,
-              weight: FontWeight.w800,
-            ),
-            side: BorderSide.none,
-            shape: const StadiumBorder(),
-            onSelected: (_) => onTap(),
-          ),
-        );
+    Widget chip(String label, bool selected, VoidCallback onTap) => Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        showCheckmark: false,
+        selectedColor: AppColors.box,
+        backgroundColor: AppColors.secondary,
+        labelStyle: FpText.body(12, weight: FontWeight.w800),
+        side: BorderSide.none,
+        shape: const StadiumBorder(),
+        onSelected: (_) => onTap(),
+      ),
+    );
 
     return SizedBox(
       height: 56,
@@ -350,15 +318,11 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.all(16),
         children: [
-          chip(
-            'Semua',
-            _scope == 'all' && _level.isEmpty,
-            () {
-              _scope = 'all';
-              _level = '';
-              _reload();
-            },
-          ),
+          chip('Semua', _scope == 'all' && _level.isEmpty, () {
+            _scope = 'all';
+            _level = '';
+            _reload();
+          }),
 
           // Seperti di web: "Punyaku" hanya untuk user yang login.
           if (isLoggedIn)
@@ -373,14 +337,10 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
           }),
 
           for (final l in const ['rendah', 'sedang', 'tinggi'])
-            chip(
-              '${l[0].toUpperCase()}${l.substring(1)}',
-              _level == l,
-              () {
-                _level = _level == l ? '' : l;
-                _reload();
-              },
-            ),
+            chip('${l[0].toUpperCase()}${l.substring(1)}', _level == l, () {
+              _level = _level == l ? '' : l;
+              _reload();
+            }),
         ],
       ),
     );
