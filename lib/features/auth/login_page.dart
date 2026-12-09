@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../api/auth_service.dart';
 import '../../shared/theme/app_colors.dart';
 import '../../shared/widgets/left_drawer.dart';
+import 'register_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -45,6 +46,14 @@ class _LoginPageState extends State<LoginPage> {
         _loading = false;
       });
     }
+  }
+
+  Future<void> _openRegister() async {
+    final registered = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute<bool>(builder: (_) => const RegisterPage()),
+    );
+    if (registered == true && mounted) Navigator.pop(context);
   }
 
   InputDecoration _decoration() => InputDecoration(
@@ -171,6 +180,12 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                             onPressed: _loading ? null : _submit,
                             child: Text(_loading ? 'Memproses...' : 'Masuk'),
+                          ),
+                        ),
+                        Center(
+                          child: TextButton(
+                            onPressed: _loading ? null : _openRegister,
+                            child: const Text('Belum punya akun? Daftar'),
                           ),
                         ),
                       ],
