@@ -49,6 +49,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(Drawer), findsNothing);
-    expect(find.text('Eco-Alternatives module goes here.'), findsOneWidget);
+    expect(find.text('Eco-Alternatives'), findsOneWidget);
+    expect(
+      find.text(
+        'Bagikan dan temukan saran makanan pengganti yang lebih rendah karbon.',
+      ),
+      findsOneWidget,
+    );
   });
 }

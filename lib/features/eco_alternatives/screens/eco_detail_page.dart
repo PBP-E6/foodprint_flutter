@@ -554,7 +554,10 @@ class _ReplyTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(reply.content, style: const TextStyle(color: AppColors.ink)),
+                Text(
+                  reply.content,
+                  style: const TextStyle(color: AppColors.ink),
+                ),
               ],
             ),
           ),

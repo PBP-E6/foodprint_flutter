@@ -326,23 +326,14 @@ void main() {
       await tester.tap(find.text('Buat topik'));
       await tester.pumpAndSettle();
 
-      final formList = find.descendant(
-        of: find.byType(Form),
-        matching: find.byType(Scrollable),
-      );
-      await tester.scrollUntilVisible(
-        find.text('Simpan'),
-        200,
-        scrollable: formList.first,
-      );
+      await tester.ensureVisible(find.text('Simpan'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Simpan'));
       await tester.pumpAndSettle();
 
       expect(find.text('Isi sarannya dulu.'), findsOneWidget);
       expect(
-        requests.where(
-          (r) => r.method == 'POST' && r.url.path.contains('eco'),
-        ),
+        requests.where((r) => r.method == 'POST' && r.url.path.contains('eco')),
         isEmpty,
       );
     });

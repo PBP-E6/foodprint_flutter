@@ -24,8 +24,7 @@ class EcoValidationException extends ApiException {
 /// Daftar dan detail topik bisa dibaca tamu. Token tetap dikirim jika user
 /// sudah login supaya server bisa mengisi has_upvoted dan can_edit.
 class EcoApi {
-  EcoApi(this._auth, {http.Client? client})
-    : _client = client ?? http.Client();
+  EcoApi(this._auth, {http.Client? client}) : _client = client ?? http.Client();
 
   final AuthService _auth;
   final http.Client _client;

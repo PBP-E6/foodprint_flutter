@@ -112,11 +112,8 @@ class _EcoListViewState extends State<_EcoListView> {
     await Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (_) => EcoDetailPage(
-          api: _api,
-          topicId: topic.id,
-          client: widget.client,
-        ),
+        builder: (_) =>
+            EcoDetailPage(api: _api, topicId: topic.id, client: widget.client),
       ),
     );
     if (mounted) _reload();
@@ -134,14 +131,15 @@ class _EcoListViewState extends State<_EcoListView> {
     final created = await Navigator.push<EcoAlternative>(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            EcoFormPage(api: _api, foodApi: FoodApi(client: widget.client)),
+        builder: (_) => EcoFormPage(
+          api: _api,
+          foodApi: FoodApi(client: widget.client),
+        ),
       ),
     );
     if (created == null || !mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Topik berhasil dibuat')));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Topik berhasil dibuat')));
     // Tampilkan dari yang terbaru supaya topik baru langsung terlihat.
     _search.clear();
     _query = '';
