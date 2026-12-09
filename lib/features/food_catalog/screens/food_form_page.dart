@@ -25,6 +25,7 @@ class _FoodFormPageState extends State<FoodFormPage> {
   late final TextEditingController _name;
   late final TextEditingController _carbon;
   late final TextEditingController _imageUrl;
+  late final TextEditingController _description;
   final _search = TextEditingController();
 
   List<FoodCategory> _categories = [];
@@ -43,6 +44,7 @@ class _FoodFormPageState extends State<FoodFormPage> {
     final item = widget.item;
     _admin = FoodAdminApi(context.read<AuthService>());
     _name = TextEditingController(text: item?.name ?? '');
+    _description = TextEditingController(text: item?.description ?? '');
     _carbon = TextEditingController(
       text: item == null ? '' : item.carbonPerKg.toString(),
     );
@@ -57,6 +59,7 @@ class _FoodFormPageState extends State<FoodFormPage> {
     _carbon.dispose();
     _imageUrl.dispose();
     _search.dispose();
+    _description.dispose();
     _catalog.close();
     super.dispose();
   }
@@ -123,6 +126,7 @@ class _FoodFormPageState extends State<FoodFormPage> {
       'category': _category,
       'carbon_per_kg': _carbon.text.trim().replaceAll(',', '.'),
       'image_url': _imageUrl.text.trim(),
+      'description': _description.text.trim(),
       if (_agribalyseRef != null) ...{
         'source': 'agribalyse', // ASUMSI: nilai enum FoodItem.Source.AGRIBALYSE
         'source_ref': _agribalyseRef,
@@ -323,6 +327,18 @@ class _FoodFormPageState extends State<FoodFormPage> {
                   },
                 ),
               ),
+              // Keterangan sumber emisi dari Agribalyse
+              if (_agribalyseRef != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
+                  child: Text(
+                    'Sumber: Agribalyse ($_agribalyseRef)',
+                    style: const TextStyle(
+                      color: AppColors.text,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
 
               // === URL gambar ===
               _label('URL gambar (opsional)'),
@@ -343,6 +359,24 @@ class _FoodFormPageState extends State<FoodFormPage> {
                     }
                     return null;
                   },
+                ),
+              ),
+
+              // === Deskripsi ===
+              _label('Deskripsi (opsional)'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: TextFormField(
+                  controller: _description,
+                  maxLines: 4,
+                  style: const TextStyle(color: AppColors.ink),
+                  decoration: _decoration('Deskripsi singkat makanan').copyWith(
+                    // sudut pil terlalu bulat untuk kotak multi-baris
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(20),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
                 ),
               ),
 
