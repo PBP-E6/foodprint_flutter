@@ -3,15 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../models/consumption_log.dart';
 
-/// Warna badge tingkat emisi, sama seperti di halaman web.
+/// Warna badge tingkat emisi, memakai warna level yang sama dengan modul lain.
 Color levelColor(String level) {
   switch (level) {
     case 'Rendah':
       return AppColors.secondary;
     case 'Sedang':
-      return const Color(0xFFE0A33A);
+      return AppColors.sedang;
     default:
-      return const Color(0xFFB9472A);
+      return AppColors.tinggi;
   }
 }
 
