@@ -49,7 +49,7 @@ Otorisasi dicek di server (Django REST Framework), tidak hanya disembunyikan di 
 | Status | Modul | Cakupan di aplikasi mobile | Penanggung jawab |
 |--------|-------|----------------------------|------------------|
 | TODO | Food Catalog & API | Endpoint DRF `FoodItem` (list, detail, tambah, ubah, hapus); halaman katalog dengan pencarian dan filter kategori; form tambah/ubah/hapus untuk admin; data emisi bersumber dari API publik Agribalyse | Regina Dibrya Kerinne Br Purba (2506657296) |
-| TODO | Daily Intake Tracker | Endpoint DRF `ConsumptionLog`; halaman catatan makan harian per user; kalkulasi emisi | William Orlando (2506657390) |
+| DONE | Daily Intake Tracker | Endpoint DRF `ConsumptionLog` (list per tanggal, tambah, ubah, hapus); halaman catatan makan harian per user dikelompokkan per waktu makan; form tambah/edit dan hapus dengan konfirmasi; kalkulasi emisi dan penyumbang terbesar | William Orlando (2506657390) |
 | TODO | Carbon Goals & Targets | Endpoint DRF `CarbonGoal`; halaman target batas emisi per user dengan progress bar tracker | Ilham Naufal Firmansyah (2506532643) |
 | TODO | Custom Meals / Recipes | Endpoint DRF `CustomMeal`; halaman paket makanan gabungan beberapa food item dengan kalkulasi total emisi | Arsya Khairunissa Budiman (2506544076) |
 | TODO | Eco-Alternatives Forum / Tips | Endpoint DRF `FoodAlternative`; halaman forum saran makanan alternatif rendah karbon (public access) | Muhammad Rafif Ananta Marpaung (2506585151) |
@@ -77,22 +77,21 @@ Hal-hal penting dari diagram di atas:
 
 ### 2. Daftar endpoint
 
-Base URL: `https://ilham-naufal-foodprint.pws.cs.ui.ac.id/api/v1/`. Di aplikasi, semua alamat ini dicatat di `lib/api/endpoints.dart`.
+Base URL: `https://ilham-naufal-foodprint.pws.cs.ui.ac.id/api/v1/`. Di aplikasi, semua alamat ini dicatat di `lib/api/endpoints.dart`. Endpoint yang butuh login dipanggil dengan header `Authorization: Token <token>` dari endpoint login.
 
 | Modul | Method | Endpoint | Akses |
 |-------|--------|----------|-------|
-| Food Catalog | GET | `/api/v1/foods/` (filter `?category=`, `?search=`) | Publik |
-| | GET | `/api/v1/foods/<id>/` | Publik |
-| Daily Intake Tracker | GET | `/api/v1/intake/` (filter `?date=YYYY-MM-DD`) | Login, hanya catatan sendiri |
-| | GET | `/api/v1/intake/<id>/` | Login, hanya catatan sendiri |
-| Carbon Goals | GET | `/api/v1/goals/` | Login, hanya target sendiri |
-| | GET | `/api/v1/goals/<id>/` | Login, hanya target sendiri |
-| Custom Meals | GET | `/api/v1/custom-meals/` | Paket publik + paket sendiri |
-| | GET | `/api/v1/custom-meals/<id>/` | Paket publik + paket sendiri (daftar bahan hanya untuk user login) |
-| Eco-Alternatives | GET | `/api/v1/eco-alternatives/` (filter `?q=`) | Publik |
-| | GET | `/api/v1/eco-alternatives/<id>/` | Publik (termasuk balasan) |
-
-Endpoint untuk menambah, mengubah, dan menghapus data dilanjutkan oleh tiap penanggung jawab modul.
+| Autentikasi | POST | `/api/v1/auth/login/` | Publik, mengembalikan token |
+| | POST | `/api/v1/auth/logout/` | Login |
+| Food Catalog | GET, POST | `/api/v1/foods/` (filter `?q=`, `?category=`, `?page=`, `?page_size=`) | Baca publik, tambah hanya admin |
+| | GET, PUT, PATCH, DELETE | `/api/v1/foods/<id>/` | Baca publik, ubah/hapus hanya admin |
+| | GET | `/api/v1/foods/categories/` | Publik |
+| Daily Intake Tracker | GET, POST | `/api/v1/intake/` (filter `?date=YYYY-MM-DD`) | Login, hanya catatan sendiri |
+| | GET, PUT, PATCH, DELETE | `/api/v1/intake/<id>/` | Login, hanya catatan sendiri |
+| Carbon Goals | GET, POST, PUT, DELETE | `/api/v1/goals/` (satu target per user, termasuk emisi hari ini) | Login, hanya target sendiri |
+| Custom Meals | GET, POST | `/api/v1/custom-meals/` | Baca paket publik + paket sendiri, tambah harus login |
+| | GET, PUT, PATCH, DELETE | `/api/v1/custom-meals/<id>/` | Ubah/hapus hanya pemilik paket |
+| Eco-Alternatives | | Belum tersedia | |
 
 ## Setup
 
