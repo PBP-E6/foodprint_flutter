@@ -6,7 +6,9 @@ import 'features/carbon_goals/screens/carbon_goals_page.dart';
 import 'features/custom_meals/screens/custom_meals_page.dart';
 import 'features/eco_alternatives/screens/eco_alternatives_page.dart';
 import 'shared/widgets/left_drawer.dart';
+
 import 'package:provider/provider.dart';
+
 import 'api/auth_service.dart';
 
 void main() {
@@ -50,28 +52,28 @@ const modules = [
     Icons.restaurant_menu,
     FoodCatalogPage(),
   ),
-  
+
   FoodPrintModule(
     'Daily Intake Tracker',
     'Record meals and track their daily impact.',
     Icons.edit_note,
     DailyIntakePage(),
   ),
-  
+
   FoodPrintModule(
     'Carbon Goals',
     'Set a daily emissions target and track progress.',
     Icons.flag_outlined,
     CarbonGoalsPage(),
   ),
-  
+
   FoodPrintModule(
     'Custom Meals',
     'Build meals from foods in the catalog.',
     Icons.dinner_dining,
     CustomMealsPage(),
   ),
-  
+
   FoodPrintModule(
     'Eco-Alternatives',
     'Share and discover lower-carbon food swaps.',
@@ -104,9 +106,7 @@ class ModuleHomePage extends StatelessWidget {
             child: InkWell(
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute<void>(
-                  builder: (_) => module.page,
-                ),
+                MaterialPageRoute<void>(builder: (_) => module.page),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(20),
