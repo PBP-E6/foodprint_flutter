@@ -46,7 +46,7 @@ class HttpCustomMealRepository implements CustomMealRepository {
     try {
       return jsonDecode(utf8.decode(res.bodyBytes));
     } on FormatException {
-      return null;
+      return null; 
     }
   }
 
@@ -103,6 +103,8 @@ class HttpCustomMealRepository implements CustomMealRepository {
     'is_public': 'Bagikan',
   };
 
+  /// Meratakan error validasi DRF menjadi daftar kalimat. Contoh bentuknya:
+  /// {"name": ["..."]}, {"items": [{"quantity_grams": ["..."]}, {}]}, {"detail": "..."}.
   List<String> _flatten(dynamic d, [String? label]) {
     if (d is String) {
       return [label == null ? d : '$label: $d'];
@@ -151,11 +153,11 @@ class HttpCustomMealRepository implements CustomMealRepository {
       if (level.isNotEmpty) 'level': level,
     };
 
-    final uri = Uri.parse(Endpoints.customMeals)
-        .replace(queryParameters: params.isEmpty ? null : params);
+    final uri = Uri.parse(
+      Endpoints.customMeals,
+    ).replace(queryParameters: params.isEmpty ? null : params);
 
     final headers = await _getHeaders();
-
     final body = _check(await _send(() => _client.get(uri, headers: headers)));
 
     return _asList(body)
@@ -179,23 +181,25 @@ class HttpCustomMealRepository implements CustomMealRepository {
 
   @override
   Future<List<FoodItem>> fetchFoods() async {
+    final headers = await _getHeaders(); // sekali saja, dipakai semua halaman
     final out = <FoodItem>[];
     String? nextUrl = Endpoints.foods;
     var guard = 0;
 
     while (nextUrl != null && guard++ < 30) {
       final uri = Uri.parse(nextUrl);
-      final headers = await _getHeaders();
 
       final body = _check(
         await _send(() => _client.get(uri, headers: headers)),
       );
 
       out.addAll(
-        _asList(body)
-            .map((e) => FoodItem.fromJson(Map<String, dynamic>.from(e as Map))),
+        _asList(body).map(
+          (e) => FoodItem.fromJson(Map<String, dynamic>.from(e as Map)),
+        ),
       );
 
+      // Kalau katalog berpaginasi DRF, ikuti link "next".
       final next = body is Map ? body['next'] : null;
 
       if (next is String && next.isNotEmpty) {

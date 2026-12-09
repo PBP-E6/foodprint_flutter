@@ -1,16 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:foodprint_flutter/api/auth_service.dart';
 
+import '../../../api/auth_service.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_text.dart';
-import '../../../shared/widgets/left_drawer.dart';
+import '../../../shared/widgets/app_bar.dart';
 import '../data/custom_meal_repository.dart';
 import '../data/meal_repo.dart';
 import '../models/custom_meal.dart';
 import '../widgets/custom_meal_card.dart';
 import '../widgets/delete_meal_dialog.dart';
-import '../../../shared/widgets/app_bar.dart';
 import '../widgets/fp_button.dart';
 import '../widgets/fp_toast.dart';
 import 'custom_meal_detail_page.dart';
@@ -29,16 +28,31 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
   String _level = '';
   late Future<List<CustomMeal>> _future;
 
+  late final AuthService _auth;
+  bool _wasLoggedIn = false;
+
   @override
   void initState() {
     super.initState();
+    _auth = context.read<AuthService>();
+    _wasLoggedIn = _auth.isLoggedIn;
+    _auth.addListener(_onAuthChanged);
     _load();
   }
 
   @override
   void dispose() {
+    _auth.removeListener(_onAuthChanged);
     _searchCtrl.dispose();
     super.dispose();
+  }
+
+  void _onAuthChanged() {
+    final now = _auth.isLoggedIn;
+    if (now == _wasLoggedIn) return;
+    _wasLoggedIn = now;
+    if (!now && _scope == 'mine') _scope = 'all';
+    if (mounted) _reload();
   }
 
   void _load() {
@@ -52,9 +66,8 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
   void _reload() => setState(_load);
 
   Future<void> _openForm([CustomMeal? meal]) async {
-    final isLoggedIn = context.read<AuthService>().isLoggedIn;
-
-    if (!isLoggedIn) {
+    // Sama dengan web: belum login diarahkan ke halaman login.
+    if (!_auth.isLoggedIn) {
       openLogin(context);
       return;
     }
@@ -81,7 +94,7 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
 
     if (!mounted) return;
     if (msg != null) fpToast(context, msg);
-    _reload();
+    _reload(); // detail bisa mengubah atau menghapus paket
   }
 
   Future<void> _delete(CustomMeal meal) async {
@@ -107,8 +120,7 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
 
     return Scaffold(
       backgroundColor: AppColors.bg,
-      appBar: const FpAppBar(),
-      drawer: const LeftDrawer(),
+      appBar: const FpAppBar(title: 'Custom Meals'),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.box,
         foregroundColor: AppColors.bg,
@@ -125,19 +137,9 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Custom Meals',
-                    style: FpText.title(34, color: Colors.white),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Racik paket makananmu dan lihat total jejak karbonnya.',
-                    style: FpText.body(13, color: Colors.white),
-                  ),
-                ],
+              child: Text(
+                'Racik paket makananmu dan lihat total jejak karbonnya.',
+                style: FpText.body(13, color: Colors.white),
               ),
             ),
           ),
@@ -263,19 +265,19 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
 
   Widget _chips(bool isLoggedIn) {
     Widget chip(String label, bool selected, VoidCallback onTap) => Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: ChoiceChip(
-        label: Text(label),
-        selected: selected,
-        showCheckmark: false,
-        selectedColor: AppColors.box,
-        backgroundColor: AppColors.secondary,
-        labelStyle: FpText.body(12, weight: FontWeight.w800),
-        side: BorderSide.none,
-        shape: const StadiumBorder(),
-        onSelected: (_) => onTap(),
-      ),
-    );
+          padding: const EdgeInsets.only(right: 8),
+          child: ChoiceChip(
+            label: Text(label),
+            selected: selected,
+            showCheckmark: false,
+            selectedColor: AppColors.box,
+            backgroundColor: AppColors.secondary,
+            labelStyle: FpText.body(12, weight: FontWeight.w800),
+            side: BorderSide.none,
+            shape: const StadiumBorder(),
+            onSelected: (_) => onTap(),
+          ),
+        );
 
     return SizedBox(
       height: 56,
@@ -289,6 +291,7 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
             _reload();
           }),
 
+          // Seperti di web: "Punyaku" hanya untuk user yang login.
           if (isLoggedIn)
             chip('Punyaku', _scope == 'mine', () {
               _scope = 'mine';

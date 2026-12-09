@@ -70,7 +70,7 @@ class CustomMealCard extends StatelessWidget {
                   : Image.network(
                       meal.imageUrl,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const _PicPlaceholder(),
+                      errorBuilder: (_, _, _) => const _PicPlaceholder(),
                     ),
             ),
           ),
