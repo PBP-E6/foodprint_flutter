@@ -125,3 +125,13 @@ Design system aplikasi mobile mengikuti situs web agar selaras.
 7. 007 / custom-meals - Troubleshooting Flutter and Django REST Framework Errors: https://chatgpt.com/share/6b196e23-14cc-83ec-b07c-1053e5d418f8
 
 8. 008 / custom-meals - Diagnosing Image Loading Issues in Flutter: https://chatgpt.com/share/6b19796f-3f18-83ec-9f5f-bc752e0cf599
+
+9. 001 / carbon-goals - DRF Validation. GPT 6 Luna with Codex.
+
+10. 002 / carbon-goals - Goal progress display. GPT 6 Luna with Codex.
+
+11. 003 / carbon-goals - Widget debugging. GPT 6 Luna with Codex.
+
+12. 004 / carbon-goals - Tests revisions. GPT 6 Luna with Codex.
+
+13. 005 / carbon-goals - CI debugging. GPT 6 Luna with Codex.
