@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import '../../../api/auth_service.dart';
 import '../../../shared/theme/app_colors.dart';
-import '../../../shared/utils/format.dart';
 import '../models/food_item.dart';
 import '../services/food_api.dart';
+import '../services/food_admin_api.dart';
 import '../widgets/food_card.dart';
+import 'food_form_page.dart';
 
 const int _pageSize = 12;
 
@@ -26,8 +29,6 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
   String _category = '';
   int _page = 1;
 
-  // Future dibuat di initState/_reload, bukan di build(), supaya tidak
-  // memanggil server lagi setiap widget digambar ulang.
   late Future<FoodPage> _future;
   late final Future<List<FoodCategory>> _categoriesFuture;
 
@@ -47,11 +48,11 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
   }
 
   Future<FoodPage> _load() => _api.fetchFoods(
-    query: _search.text.trim(),
-    category: _category,
-    page: _page,
-    pageSize: _pageSize,
-  );
+        query: _search.text.trim(),
+        category: _category,
+        page: _page,
+        pageSize: _pageSize,
+      );
 
   void _reload({bool resetPage = true}) {
     setState(() {
@@ -75,12 +76,46 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
     try {
       await _future;
     } on ApiException {
-      // Kesalahan ditampilkan oleh FutureBuilder, bukan di sini.
+      // Kesalahan ditampilkan oleh FutureBuilder.
+    }
+  }
+
+  Future<void> _confirmDelete(FoodItem item) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Hapus makanan?'),
+        content: Text('"${item.name}" akan dihapus permanen.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+
+    if (ok != true || !mounted) return;
+
+    try {
+      await FoodAdminApi(context.read<AuthService>()).delete(item.id);
+      _reload();
+    } on FoodAdminException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isStaff = context.watch<AuthService>().isStaff;
+
     return Scaffold(
       backgroundColor: AppColors.bg,
       appBar: AppBar(
@@ -91,6 +126,20 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
         backgroundColor: AppColors.box,
         foregroundColor: AppColors.bg,
       ),
+      floatingActionButton: isStaff
+        ? FloatingActionButton.extended(
+            backgroundColor: AppColors.box,
+            foregroundColor: AppColors.ink,
+            onPressed: () async {
+              final saved = await Navigator.push<bool>(
+                context,
+                MaterialPageRoute(builder: (_) => const FoodFormPage()),
+              );
+              if (saved == true) _reload();
+            },
+            label: const Text('+ Tambah'),
+          )
+        : null,
       body: Column(
         children: [
           Padding(
@@ -105,7 +154,8 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
                 fillColor: AppColors.text,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 20),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(50),
                   borderSide: BorderSide.none,
@@ -132,29 +182,33 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
     return FutureBuilder<List<FoodCategory>>(
       future: _categoriesFuture,
       builder: (context, snapshot) {
-        // Kalau kategori gagal dimuat, chip "Semua" tetap tersedia.
         final categories = snapshot.data ?? const <FoodCategory>[];
         final all = [
           const FoodCategory(value: '', label: 'Semua'),
           ...categories,
         ];
+
         return SizedBox(
           height: 48,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: all.length,
-            separatorBuilder: (context, index) => const SizedBox(width: 8),
+            separatorBuilder: (context, index) =>
+                const SizedBox(width: 8),
             itemBuilder: (context, index) {
               final category = all[index];
               final selected = category.value == _category;
+
               return ChoiceChip(
                 label: Text(category.label),
                 selected: selected,
                 showCheckmark: false,
                 selectedColor: AppColors.box,
                 backgroundColor: AppColors.secondary,
-                labelStyle: TextStyle(color: selected ? AppColors.bg : AppColors.ink),
+                labelStyle: TextStyle(
+                  color: selected ? AppColors.bg : AppColors.ink,
+                ),
                 onSelected: (_) {
                   _category = category.value;
                   _reload();
@@ -167,9 +221,14 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
     );
   }
 
-  Widget _buildBody(BuildContext context, AsyncSnapshot<FoodPage> snapshot) {
+  Widget _buildBody(
+    BuildContext context,
+    AsyncSnapshot<FoodPage> snapshot,
+  ) {
     if (snapshot.connectionState != ConnectionState.done) {
-      return _scrollable(const CircularProgressIndicator(color: AppColors.box));
+      return _scrollable(
+        const CircularProgressIndicator(color: AppColors.box),
+      );
     }
 
     if (snapshot.hasError) {
@@ -177,6 +236,7 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
       final message = error is ApiException
           ? error.message
           : 'Terjadi kesalahan tak terduga.';
+
       return _scrollable(
         Column(
           mainAxisSize: MainAxisSize.min,
@@ -201,6 +261,7 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
     }
 
     final page = snapshot.requireData;
+
     if (page.items.isEmpty) {
       return _scrollable(
         const Padding(
@@ -220,6 +281,9 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
       backgroundColor: AppColors.box,
       foregroundColor: AppColors.bg,
     );
+
+    final isStaff = context.watch<AuthService>().isStaff;
+
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
@@ -232,13 +296,29 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
         for (final item in page.items)
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: FoodCard(item: item),
+            child: FoodCard(
+              item: item,
+              onEdit: isStaff
+                  ? () async {
+                      final saved = await Navigator.push<bool>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => FoodFormPage(item: item),
+                        ),
+                      );
+                      if (saved == true) _reload();
+                    }
+                  : null,
+              onDelete:
+                  isStaff ? () => _confirmDelete(item) : null,
+            ),
           ),
         Row(
           children: [
             FilledButton(
               style: pillStyle,
-              onPressed: _page > 1 ? () => _goTo(_page - 1) : null,
+              onPressed:
+                  _page > 1 ? () => _goTo(_page - 1) : null,
               child: const Text('Sebelumnya'),
             ),
             Expanded(
@@ -250,7 +330,8 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
             ),
             FilledButton(
               style: pillStyle,
-              onPressed: page.hasNext ? () => _goTo(_page + 1) : null,
+              onPressed:
+                  page.hasNext ? () => _goTo(_page + 1) : null,
               child: const Text('Berikutnya'),
             ),
           ],
@@ -263,7 +344,12 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
   Widget _scrollable(Widget child) {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      children: [SizedBox(height: 320, child: Center(child: child))],
+      children: [
+        SizedBox(
+          height: 320,
+          child: Center(child: child),
+        ),
+      ],
     );
   }
 }
