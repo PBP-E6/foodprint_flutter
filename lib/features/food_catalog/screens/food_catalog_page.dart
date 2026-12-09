@@ -84,21 +84,47 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Hapus makanan?'),
-        content: Text('"${item.name}" akan dihapus permanen.'),
+        backgroundColor: AppColors.bg,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+        contentPadding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        title: const Text(
+          'Hapus Makanan?',
+          style: TextStyle(
+            color: AppColors.text,
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        content: Text(
+          '"${item.name}" akan dihapus permanen',
+          style: const TextStyle(color: AppColors.text, fontSize: 13),
+        ),
+        actionsAlignment: MainAxisAlignment.spaceBetween,
         actions: [
           TextButton(
+            style: TextButton.styleFrom(foregroundColor: AppColors.text),
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
+            child: const Text(
+              'Batal',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
           TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xFFFF5C5C),
+            ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Hapus'),
+            child: const Text(
+              'Hapus',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
     );
-
     if (ok != true || !mounted) return;
 
     try {

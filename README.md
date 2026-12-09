@@ -48,8 +48,8 @@ Otorisasi dicek di server (Django REST Framework), tidak hanya disembunyikan di 
 
 | Status | Modul | Cakupan di aplikasi mobile | Penanggung jawab |
 |--------|-------|----------------------------|------------------|
-| TODO | Food Catalog & API | Endpoint DRF `FoodItem` (list, detail, tambah, ubah, hapus); halaman katalog dengan pencarian dan filter kategori; form tambah/ubah/hapus untuk admin; data emisi bersumber dari API publik Agribalyse | Regina Dibrya Kerinne Br Purba (2506657296) |
-| DONE | Daily Intake Tracker | Endpoint DRF `ConsumptionLog` (list per tanggal, tambah, ubah, hapus); halaman catatan makan harian per user dikelompokkan per waktu makan; form tambah/edit dan hapus dengan konfirmasi; kalkulasi emisi dan penyumbang terbesar | William Orlando (2506657390) |
+| COMPLETED | Food Catalog & API | Endpoint DRF `FoodItem` (list, detail, tambah, ubah, hapus); halaman katalog dengan pencarian dan filter kategori; form tambah/ubah/hapus untuk admin; data emisi bersumber dari API publik Agribalyse | Regina Dibrya Kerinne Br Purba (2506657296) |
+| COMPLETED | Daily Intake Tracker | Endpoint DRF `ConsumptionLog` (list per tanggal, tambah, ubah, hapus); halaman catatan makan harian per user dikelompokkan per waktu makan; form tambah/edit dan hapus dengan konfirmasi; kalkulasi emisi dan penyumbang terbesar | William Orlando (2506657390) |
 | TODO | Carbon Goals & Targets | Endpoint DRF `CarbonGoal`; halaman target batas emisi per user dengan progress bar tracker | Ilham Naufal Firmansyah (2506532643) |
 | TODO | Custom Meals / Recipes | Endpoint DRF `CustomMeal`; halaman paket makanan gabungan beberapa food item dengan kalkulasi total emisi | Arsya Khairunissa Budiman (2506544076) |
 | TODO | Eco-Alternatives Forum / Tips | Endpoint DRF `FoodAlternative`; halaman forum saran makanan alternatif rendah karbon (public access) | Muhammad Rafif Ananta Marpaung (2506585151) |
@@ -110,4 +110,12 @@ $ flutter run
 Design system aplikasi mobile mengikuti situs web agar selaras.
 
 ## AI DISCLOSURE 
-1. 001 /
+1. 001 / food-catalog - Troubleshooting Missing Django REST Framework Dependency: https://chatgpt.com/s/t_6b19548af278819191062dea1e7fd30f
+
+2. 002 / food-catalog - Resolving Git Rebase Blocked by Unstaged Changes: https://chatgpt.com/s/t_6b19568f2c8c8191bfbf782d8f9582e2
+
+3. 003 / food-catalog - Diagnosing Image Loading Issues in Flutter Web: https://chatgpt.com/s/t_6b1957babff081919f8e81e0b6c03d0a
+
+4. 004 / food-catalog - Diagnosing Flutter Web Connectivity Issues with a Deployed Django Backend: https://chatgpt.com/s/t_6b195946d628819196fa9b372de33dc5
+
+5.  005 / food-catalog - Verifying Local Changes After Pulling Remote Updates: https://chatgpt.com/s/t_6b19572759d881918afc0e1fd4c748cf

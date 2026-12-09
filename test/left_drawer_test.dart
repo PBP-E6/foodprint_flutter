@@ -1,11 +1,18 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:foodprint_flutter/api/auth_service.dart';
 import 'package:foodprint_flutter/main.dart';
 
 void main() {
   testWidgets('Drawer lists every module', (WidgetTester tester) async {
-    await tester.pumpWidget(const FoodPrintApp());
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => AuthService(),
+        child: const FoodPrintApp(),
+      ),
+    );
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
@@ -24,7 +31,12 @@ void main() {
   });
 
   testWidgets('Drawer opens the module page', (WidgetTester tester) async {
-    await tester.pumpWidget(const FoodPrintApp());
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => AuthService(),
+        child: const FoodPrintApp(),
+      ),
+    );
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();

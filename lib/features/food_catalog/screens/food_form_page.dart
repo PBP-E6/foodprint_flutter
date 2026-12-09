@@ -25,6 +25,7 @@ class _FoodFormPageState extends State<FoodFormPage> {
   late final TextEditingController _name;
   late final TextEditingController _carbon;
   late final TextEditingController _imageUrl;
+  late final TextEditingController _description;
   final _search = TextEditingController();
 
   List<FoodCategory> _categories = [];
@@ -43,6 +44,7 @@ class _FoodFormPageState extends State<FoodFormPage> {
     final item = widget.item;
     _admin = FoodAdminApi(context.read<AuthService>());
     _name = TextEditingController(text: item?.name ?? '');
+    _description = TextEditingController(text: item?.description ?? '');
     _carbon = TextEditingController(
       text: item == null ? '' : item.carbonPerKg.toString(),
     );
@@ -57,6 +59,7 @@ class _FoodFormPageState extends State<FoodFormPage> {
     _carbon.dispose();
     _imageUrl.dispose();
     _search.dispose();
+    _description.dispose();
     _catalog.close();
     super.dispose();
   }
@@ -123,6 +126,7 @@ class _FoodFormPageState extends State<FoodFormPage> {
       'category': _category,
       'carbon_per_kg': _carbon.text.trim().replaceAll(',', '.'),
       'image_url': _imageUrl.text.trim(),
+      'description': _description.text.trim(),
       if (_agribalyseRef != null) ...{
         'source': 'agribalyse', // ASUMSI: nilai enum FoodItem.Source.AGRIBALYSE
         'source_ref': _agribalyseRef,
@@ -146,6 +150,8 @@ class _FoodFormPageState extends State<FoodFormPage> {
 
   InputDecoration _decoration(String hint) => InputDecoration(
     hintText: hint,
+    hintStyle: const TextStyle(color: Colors.black45),
+    errorStyle: const TextStyle(color: AppColors.box),
     filled: true,
     fillColor: AppColors.text,
     contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -182,6 +188,7 @@ class _FoodFormPageState extends State<FoodFormPage> {
           children: [
             Expanded(
               child: TextField(
+                style: const TextStyle(color: AppColors.ink),
                 controller: _search,
                 decoration: _decoration('nama Prancis, mis. epinard'),
                 onSubmitted: (_) => _searchAgribalyse(),
@@ -259,6 +266,7 @@ class _FoodFormPageState extends State<FoodFormPage> {
                 child: TextFormField(
                   controller: _name,
                   decoration: _decoration('Nama makanan'),
+                  style: const TextStyle(color: AppColors.ink),
                   validator: (String? value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Nama tidak boleh kosong!';
@@ -277,11 +285,18 @@ class _FoodFormPageState extends State<FoodFormPage> {
                     : DropdownButtonFormField<String>(
                         decoration: _decoration('Pilih kategori'),
                         initialValue: _category,
+                        style: const TextStyle(color: AppColors.ink),
+                        dropdownColor: AppColors.box,
+                        iconEnabledColor: AppColors.ink,
+                        borderRadius: BorderRadius.circular(16),
                         items: _categories
                             .map(
                               (c) => DropdownMenuItem(
                                 value: c.value,
-                                child: Text(c.label),
+                                child: Text(
+                                  c.label,
+                                  style: const TextStyle(color: AppColors.ink),
+                                ),
                               ),
                             )
                             .toList(),
@@ -296,6 +311,7 @@ class _FoodFormPageState extends State<FoodFormPage> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: TextFormField(
+                  style: const TextStyle(color: AppColors.ink),
                   controller: _carbon,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -311,12 +327,22 @@ class _FoodFormPageState extends State<FoodFormPage> {
                   },
                 ),
               ),
+              // Keterangan sumber emisi dari Agribalyse
+              if (_agribalyseRef != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
+                  child: Text(
+                    'Sumber: Agribalyse ($_agribalyseRef)',
+                    style: const TextStyle(color: AppColors.text, fontSize: 11),
+                  ),
+                ),
 
               // === URL gambar ===
               _label('URL gambar (opsional)'),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: TextFormField(
+                  style: const TextStyle(color: AppColors.ink),
                   controller: _imageUrl,
                   keyboardType: TextInputType.url,
                   decoration: _decoration('https://...'),
@@ -330,6 +356,24 @@ class _FoodFormPageState extends State<FoodFormPage> {
                     }
                     return null;
                   },
+                ),
+              ),
+
+              // === Deskripsi ===
+              _label('Deskripsi (opsional)'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: TextFormField(
+                  controller: _description,
+                  maxLines: 4,
+                  style: const TextStyle(color: AppColors.ink),
+                  decoration: _decoration('Deskripsi singkat makanan').copyWith(
+                    // sudut pil terlalu bulat untuk kotak multi-baris
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(20),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
                 ),
               ),
 

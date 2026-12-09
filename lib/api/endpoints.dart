@@ -9,6 +9,7 @@ class Endpoints {
       'https://ilham-naufal-foodprint.pws.cs.ui.ac.id';
   static const String api = '$baseUrl/api/v1';
   static const String login = '$api/auth/login/';
+  static const String register = '$api/auth/register/';
   static const String logout = '$api/auth/logout/';
 
   // Food Catalog: dibaca publik, diubah admin. Filter: ?q=, ?category=, ?page=, ?page_size=

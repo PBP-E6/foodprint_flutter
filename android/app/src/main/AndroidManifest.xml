@@ -2,7 +2,7 @@
     <!-- Dibutuhkan supaya aplikasi bisa mengakses API Django di PWS -->
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="foodprint_flutter"
+        android:label="FoodPrint"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

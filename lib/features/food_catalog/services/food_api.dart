@@ -5,12 +5,9 @@ import 'package:http/http.dart' as http;
 
 import '../models/food_item.dart';
 
-/// Alamat server. Ganti saat menjalankan dengan:
-///   flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
-const String apiBaseUrl = String.fromEnvironment(
-  'API_BASE_URL',
-  defaultValue: 'https://ilham-naufal-foodprint.pws.cs.ui.ac.id',
-);
+import 'package:foodprint_flutter/api/endpoints.dart';
+
+final String apiBaseUrl = Endpoints.baseUrl;
 
 /// Kesalahan yang aman ditampilkan ke pengguna.
 class ApiException implements Exception {

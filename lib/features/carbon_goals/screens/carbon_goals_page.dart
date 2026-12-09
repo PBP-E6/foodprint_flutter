@@ -181,6 +181,7 @@ class _CarbonGoalsPageState extends State<CarbonGoalsPage> {
           final data = snapshot.requireData;
           final goal = data['goal'] as Map<String, dynamic>?;
           final emissions = double.parse(data['daily_emissions'].toString());
+          final hasIntakeToday = data['has_intake_today'] == true;
           final target = goal == null
               ? null
               : double.parse(goal['target_emissions'].toString());
@@ -214,7 +215,13 @@ class _CarbonGoalsPageState extends State<CarbonGoalsPage> {
                   ),
                 )
               else
-                _goalCard(goal, emissions, target!, auth.authHeaders),
+                _goalCard(
+                  goal,
+                  emissions,
+                  target!,
+                  hasIntakeToday,
+                  auth.authHeaders,
+                ),
               const SizedBox(height: 12),
               if (!_editing)
                 Align(
@@ -242,11 +249,10 @@ class _CarbonGoalsPageState extends State<CarbonGoalsPage> {
     Map<String, dynamic> goal,
     double emissions,
     double target,
+    bool hasIntakeToday,
     Map<String, String> headers,
   ) {
     final date = DateTime.parse(goal['created_at'].toString()).toLocal();
-    // shortcut: zero-emission logs look empty; expose has_intake_today in the API if needed.
-    final hasIntakeToday = emissions > 0;
     final status = emissions > target
         ? 'Target emisi harian terlampaui.'
         : emissions == target
@@ -358,8 +364,8 @@ class _CarbonGoalsPageState extends State<CarbonGoalsPage> {
                       'Tentukan batas maksimal emisi makananmu per hari.',
                   filled: true,
                   fillColor: AppColors.input,
-                  labelStyle: const TextStyle(color: AppColors.ink),
-                  helperStyle: const TextStyle(color: AppColors.muted),
+                  labelStyle: TextStyle(color: AppColors.ink),
+                  helperStyle: TextStyle(color: AppColors.muted),
                 ),
                 style: const TextStyle(color: AppColors.ink),
                 onSaved: (value) => _target = value!.trim(),

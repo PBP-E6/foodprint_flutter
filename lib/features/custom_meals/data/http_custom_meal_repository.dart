@@ -46,7 +46,7 @@ class HttpCustomMealRepository implements CustomMealRepository {
     try {
       return jsonDecode(utf8.decode(res.bodyBytes));
     } on FormatException {
-      return null; 
+      return null;
     }
   }
 
@@ -153,9 +153,8 @@ class HttpCustomMealRepository implements CustomMealRepository {
       if (level.isNotEmpty) 'level': level,
     };
 
-    final uri = Uri.parse(
-      Endpoints.customMeals,
-    ).replace(queryParameters: params.isEmpty ? null : params);
+    final uri = Uri.parse(Endpoints.customMeals)
+        .replace(queryParameters: params.isEmpty ? null : params);
 
     final headers = await _getHeaders();
     final body = _check(await _send(() => _client.get(uri, headers: headers)));
@@ -194,9 +193,8 @@ class HttpCustomMealRepository implements CustomMealRepository {
       );
 
       out.addAll(
-        _asList(body).map(
-          (e) => FoodItem.fromJson(Map<String, dynamic>.from(e as Map)),
-        ),
+        _asList(body)
+            .map((e) => FoodItem.fromJson(Map<String, dynamic>.from(e as Map))),
       );
 
       // Kalau katalog berpaginasi DRF, ikuti link "next".
