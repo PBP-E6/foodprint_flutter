@@ -50,9 +50,9 @@ Otorisasi dicek di server (Django REST Framework), tidak hanya disembunyikan di 
 |--------|-------|----------------------------|------------------|
 | COMPLETED | Food Catalog & API | Endpoint DRF `FoodItem` (list, detail, tambah, ubah, hapus); halaman katalog dengan pencarian dan filter kategori; form tambah/ubah/hapus untuk admin; data emisi bersumber dari API publik Agribalyse | Regina Dibrya Kerinne Br Purba (2506657296) |
 | COMPLETED | Daily Intake Tracker | Endpoint DRF `ConsumptionLog` (list per tanggal, tambah, ubah, hapus); halaman catatan makan harian per user dikelompokkan per waktu makan; form tambah/edit dan hapus dengan konfirmasi; kalkulasi emisi dan penyumbang terbesar | William Orlando (2506657390) |
-| TODO | Carbon Goals & Targets | Endpoint DRF `CarbonGoal`; halaman target batas emisi per user dengan progress bar tracker | Ilham Naufal Firmansyah (2506532643) |
+| COMPLETED | Carbon Goals & Targets | Endpoint DRF `CarbonGoal`; halaman target batas emisi per user dengan progress bar tracker | Ilham Naufal Firmansyah (2506532643) |
 | COMPLETED | Custom Meals / Recipes | Endpoint DRF `CustomMeal`; halaman paket makanan gabungan beberapa food item dengan kalkulasi total emisi | Arsya Khairunissa Budiman (2506544076) |
-| IN PROGRESS | Eco-Alternatives Forum / Tips | Endpoint DRF `FoodAlternative` (list, detail, tambah, ubah, hapus, upvote, balasan); halaman forum publik dengan pencarian dan urutan Terbaru/Upvote/Balasan; detail topik dengan perbandingan emisi makanan asal vs pengganti; form buat/ubah topik dengan pilihan makanan dari katalog; ubah/hapus hanya pemilik atau admin. Sisi Flutter selesai, menunggu endpoint DRF dipasang di server | Muhammad Rafif Ananta Marpaung (2506585151) |
+| COMPLETED | Eco-Alternatives Forum / Tips | Endpoint DRF `FoodAlternative` (list, detail, tambah, ubah, hapus, upvote, balasan); halaman forum publik dengan pencarian dan urutan Terbaru/Upvote/Balasan; detail topik dengan perbandingan emisi makanan asal vs pengganti; form buat/ubah topik dengan pilihan makanan dari katalog; ubah/hapus hanya pemilik atau admin. Sisi Flutter selesai, menunggu endpoint DRF dipasang di server | Muhammad Rafif Ananta Marpaung (2506585151) |
 
 ## Penjelasan Alur Pengintegrasian Data
 
