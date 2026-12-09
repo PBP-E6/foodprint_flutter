@@ -265,19 +265,19 @@ class _CustomMealsPageState extends State<CustomMealsPage> {
 
   Widget _chips(bool isLoggedIn) {
     Widget chip(String label, bool selected, VoidCallback onTap) => Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: ChoiceChip(
-            label: Text(label),
-            selected: selected,
-            showCheckmark: false,
-            selectedColor: AppColors.box,
-            backgroundColor: AppColors.secondary,
-            labelStyle: FpText.body(12, weight: FontWeight.w800),
-            side: BorderSide.none,
-            shape: const StadiumBorder(),
-            onSelected: (_) => onTap(),
-          ),
-        );
+      padding: const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        showCheckmark: false,
+        selectedColor: AppColors.box,
+        backgroundColor: AppColors.secondary,
+        labelStyle: FpText.body(12, weight: FontWeight.w800),
+        side: BorderSide.none,
+        shape: const StadiumBorder(),
+        onSelected: (_) => onTap(),
+      ),
+    );
 
     return SizedBox(
       height: 56,

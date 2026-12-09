@@ -95,7 +95,7 @@ class ModuleHomePage extends StatelessWidget {
         itemCount: modules.length,
         gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
           maxCrossAxisExtent: 320,
-          mainAxisExtent: 180,
+          mainAxisExtent: 220,
           crossAxisSpacing: 16,
           mainAxisSpacing: 16,
         ),

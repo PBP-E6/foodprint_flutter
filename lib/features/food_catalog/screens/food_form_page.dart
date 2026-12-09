@@ -281,21 +281,24 @@ class _FoodFormPageState extends State<FoodFormPage> {
                     : DropdownButtonFormField<String>(
                         decoration: _decoration('Pilih kategori'),
                         initialValue: _category,
-                        style: const TextStyle(color: AppColors.ink),   
-                        dropdownColor: AppColors.box,                  
+                        style: const TextStyle(color: AppColors.ink),
+                        dropdownColor: AppColors.box,
                         iconEnabledColor: AppColors.ink,
                         borderRadius: BorderRadius.circular(16),
                         items: _categories
-                            .map((c) => DropdownMenuItem(
-                                  value: c.value,
-                                  child: Text(
-                                    c.label,
-                                    style: const TextStyle(color: AppColors.ink),
-                                  ),
-                                ))
+                            .map(
+                              (c) => DropdownMenuItem(
+                                value: c.value,
+                                child: Text(
+                                  c.label,
+                                  style: const TextStyle(color: AppColors.ink),
+                                ),
+                              ),
+                            )
                             .toList(),
                         onChanged: (String? v) => setState(() => _category = v),
-                        validator: (String? v) => v == null ? 'Pilih kategori!' : null,
+                        validator: (String? v) =>
+                            v == null ? 'Pilih kategori!' : null,
                       ),
               ),
 

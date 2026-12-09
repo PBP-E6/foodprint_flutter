@@ -86,9 +86,7 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.bg,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
         contentPadding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
         actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),

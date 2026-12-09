@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -10,9 +9,7 @@ import '../theme/app_text.dart';
 void openLogin(BuildContext context) {
   Navigator.push(
     context,
-    MaterialPageRoute<void>(
-      builder: (_) => const LoginPage(),
-    ),
+    MaterialPageRoute<void>(builder: (_) => const LoginPage()),
   );
 }
 
@@ -38,33 +35,23 @@ class _AuthAction extends StatelessWidget {
           backgroundColor: AppColors.secondary,
           foregroundColor: AppColors.bg,
           shape: const StadiumBorder(),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 7,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
           minimumSize: Size.zero,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
         child: Text(
           loggedIn ? 'Logout · ${auth.username ?? ''}' : 'Login',
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-          ),
+          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
         ),
       ),
     );
   }
 }
 
-class FpAppBar extends StatelessWidget
-    implements PreferredSizeWidget {
+class FpAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
 
-  const FpAppBar({
-    super.key,
-    required this.title,
-  });
+  const FpAppBar({super.key, required this.title});
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -73,17 +60,13 @@ class FpAppBar extends StatelessWidget
   Widget build(BuildContext context) {
     return AppBar(
       surfaceTintColor: Colors.transparent,
-      title: Text(
-        title,
-        style: const TextStyle(fontWeight: FontWeight.bold),
-      ),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
       actions: const [_AuthAction()],
     );
   }
 }
 
-class HomeAppBar extends StatelessWidget
-    implements PreferredSizeWidget {
+class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   const HomeAppBar({super.key});
 
   @override
@@ -96,15 +79,9 @@ class HomeAppBar extends StatelessWidget
       titleSpacing: 0,
       title: Row(
         children: [
-          Image.asset(
-            'assets/images/logo.png',
-            height: 36,
-          ),
+          Image.asset('assets/images/logo.png', height: 36),
           const SizedBox(width: 8),
-          Text(
-            'FoodPrint',
-            style: FpText.title(22),
-          ),
+          Text('FoodPrint', style: FpText.title(22)),
         ],
       ),
       actions: const [_AuthAction()],
