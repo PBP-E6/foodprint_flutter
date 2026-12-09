@@ -8,6 +8,7 @@ import '../../../shared/widgets/app_bar.dart';
 import '../data/custom_meal_repository.dart';
 import '../data/meal_repo.dart';
 import '../models/custom_meal.dart';
+import '../widgets/bowl_illustration.dart';
 import '../widgets/custom_meal_card.dart' show LevelTag;
 import '../widgets/delete_meal_dialog.dart';
 import '../widgets/fp_button.dart';
@@ -20,7 +21,8 @@ class CustomMealDetailPage extends StatefulWidget {
   const CustomMealDetailPage({super.key, required this.mealId});
 
   @override
-  State<CustomMealDetailPage> createState() => _CustomMealDetailPageState();
+  State<CustomMealDetailPage> createState() =>
+      _CustomMealDetailPageState();
 }
 
 class _CustomMealDetailPageState extends State<CustomMealDetailPage> {
@@ -55,7 +57,10 @@ class _CustomMealDetailPageState extends State<CustomMealDetailPage> {
 
   Future<void> _toggle(CustomMeal meal) async {
     try {
-      final isPublic = await mealRepo.setPublic(meal.id, !meal.isPublic);
+      final isPublic = await mealRepo.setPublic(
+        meal.id,
+        !meal.isPublic,
+      );
 
       if (!mounted) return;
 
@@ -90,6 +95,49 @@ class _CustomMealDetailPageState extends State<CustomMealDetailPage> {
     }
   }
 
+  Widget _imagePlaceholder() {
+    return Container(
+      color: AppColors.secondary,
+      alignment: Alignment.center,
+      child: const BowlIllustration(size: 100),
+    );
+  }
+
+  Widget _mealImage(CustomMeal meal) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: SizedBox(
+        width: double.infinity,
+        height: 260,
+        child: meal.imageUrl.isEmpty
+            ? _imagePlaceholder()
+            : Image.network(
+                meal.imageUrl,
+                fit: BoxFit.cover,
+                webHtmlElementStrategy:
+                    WebHtmlElementStrategy.fallback,
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+
+                  return Container(
+                    color: AppColors.secondary,
+                    alignment: Alignment.center,
+                    child: const CircularProgressIndicator(
+                      color: AppColors.box,
+                    ),
+                  );
+                },
+                errorBuilder: (context, error, stackTrace) {
+                  debugPrint('IMAGE URL: ${meal.imageUrl}');
+                  debugPrint('IMAGE ERROR: $error');
+
+                  return _imagePlaceholder();
+                },
+              ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -100,7 +148,9 @@ class _CustomMealDetailPageState extends State<CustomMealDetailPage> {
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.box),
+              child: CircularProgressIndicator(
+                color: AppColors.box,
+              ),
             );
           }
 
@@ -114,7 +164,10 @@ class _CustomMealDetailPageState extends State<CustomMealDetailPage> {
                     Text(
                       mealErrorText(snap.error!),
                       textAlign: TextAlign.center,
-                      style: FpText.body(13, color: Colors.white),
+                      style: FpText.body(
+                        13,
+                        color: Colors.white,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     FpButton(
@@ -138,8 +191,13 @@ class _CustomMealDetailPageState extends State<CustomMealDetailPage> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(m.name, style: FpText.title(36, color: Colors.white)),
+        Text(
+          m.name,
+          style: FpText.title(36, color: Colors.white),
+        ),
+
         const SizedBox(height: 8),
+
         Wrap(
           spacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -148,11 +206,18 @@ class _CustomMealDetailPageState extends State<CustomMealDetailPage> {
               'Oleh ${m.owner ?? 'login untuk melihat'}',
               style: FpText.body(13, color: Colors.white),
             ),
-            LevelTag(label: m.levelLabel, color: AppColors.level(m.level)),
+            LevelTag(
+              label: m.levelLabel,
+              color: AppColors.level(m.level),
+            ),
             if (m.isPublic)
-              const LevelTag(label: 'Publik', color: AppColors.publik),
+              const LevelTag(
+                label: 'Publik',
+                color: AppColors.publik,
+              ),
           ],
         ),
+
         if (m.description.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 10),
@@ -161,31 +226,57 @@ class _CustomMealDetailPageState extends State<CustomMealDetailPage> {
               style: FpText.body(13, color: Colors.white),
             ),
           ),
-        const SizedBox(height: 12),
+
+        // Gambar makanan full-width.
+        const SizedBox(height: 20),
+        _mealImage(m),
+
+        const SizedBox(height: 16),
+
+        // Statistik paket.
         Row(
           children: [
-            _stat(m.totalEmission.toStringAsFixed(2), 'kg CO₂e total'),
+            _stat(
+              m.totalEmission.toStringAsFixed(2),
+              'kg CO₂e total',
+            ),
             const SizedBox(width: 10),
-            _stat('${m.totalGrams}', 'gram total'),
+            _stat(
+              '${m.totalGrams}',
+              'gram total',
+            ),
             const SizedBox(width: 10),
-            _stat('${m.itemCount}', 'bahan'),
+            _stat(
+              '${m.itemCount}',
+              'bahan',
+            ),
           ],
         ),
+
         const SizedBox(height: 12),
+
+        // Isi paket.
         _itemsPanel(m),
+
+        // Tombol khusus pemilik.
         if (m.isOwner) ...[
           const SizedBox(height: 16),
+
           FpButton(
             'Edit paket',
             style: FpButtonStyle.light,
             onPressed: () => _edit(m),
           ),
+
           const SizedBox(height: 10),
+
           Row(
             children: [
               Expanded(
                 child: FpButton(
-                  m.isPublic ? 'Jadikan pribadi' : 'Bagikan ke publik',
+                  m.isPublic
+                      ? 'Jadikan pribadi'
+                      : 'Bagikan ke publik',
                   style: FpButtonStyle.secondary,
                   onPressed: () => _toggle(m),
                 ),
@@ -206,7 +297,10 @@ class _CustomMealDetailPageState extends State<CustomMealDetailPage> {
   Widget _stat(String value, String label) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
         decoration: BoxDecoration(
           color: AppColors.mid,
           borderRadius: BorderRadius.circular(16),
@@ -214,8 +308,14 @@ class _CustomMealDetailPageState extends State<CustomMealDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(value, style: FpText.title(26, color: Colors.white)),
-            Text(label, style: FpText.body(11, color: Colors.white)),
+            Text(
+              value,
+              style: FpText.title(26, color: Colors.white),
+            ),
+            Text(
+              label,
+              style: FpText.body(11, color: Colors.white),
+            ),
           ],
         ),
       ),
@@ -235,29 +335,46 @@ class _CustomMealDetailPageState extends State<CustomMealDetailPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Isi paket', style: FpText.title(20)),
+          Text(
+            'Isi paket',
+            style: FpText.title(20),
+          ),
+
           const SizedBox(height: 6),
+
           if (locked) ...[
             Text(
               'Daftar bahan hanya bisa dilihat setelah login.',
-              style: FpText.body(13, color: AppColors.mid),
+              style: FpText.body(
+                13,
+                color: AppColors.mid,
+              ),
             ),
             const SizedBox(height: 4),
             InkWell(
               onTap: () => openLogin(context),
               child: Text(
                 'Login sekarang',
-                style: FpText.body(13, weight: FontWeight.w800),
+                style: FpText.body(
+                  13,
+                  weight: FontWeight.w800,
+                ),
               ),
             ),
           ] else if (m.items.isEmpty)
             Text(
               'Belum ada bahan.',
-              style: FpText.body(13, color: AppColors.mid),
+              style: FpText.body(
+                13,
+                color: AppColors.mid,
+              ),
             )
           else
             for (final it in m.items) ...[
-              Divider(height: 1, color: AppColors.bg.withAlpha(64)),
+              Divider(
+                height: 1,
+                color: AppColors.bg.withAlpha(64),
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Row(
@@ -269,11 +386,17 @@ class _CustomMealDetailPageState extends State<CustomMealDetailPage> {
                         children: [
                           Text(
                             it.foodName,
-                            style: FpText.body(14, weight: FontWeight.w700),
+                            style: FpText.body(
+                              14,
+                              weight: FontWeight.w700,
+                            ),
                           ),
                           Text(
                             it.categoryLabel,
-                            style: FpText.body(11, color: AppColors.mid),
+                            style: FpText.body(
+                              11,
+                              color: AppColors.mid,
+                            ),
                           ),
                         ],
                       ),
@@ -283,11 +406,17 @@ class _CustomMealDetailPageState extends State<CustomMealDetailPage> {
                       children: [
                         Text(
                           '${it.quantityGrams} g',
-                          style: FpText.body(13, weight: FontWeight.w800),
+                          style: FpText.body(
+                            13,
+                            weight: FontWeight.w800,
+                          ),
                         ),
                         Text(
                           '${it.emissionKg.toStringAsFixed(3)} kg CO₂e',
-                          style: FpText.body(11, color: AppColors.mid),
+                          style: FpText.body(
+                            11,
+                            color: AppColors.mid,
+                          ),
                         ),
                       ],
                     ),
